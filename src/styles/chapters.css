@@ -2,7 +2,7 @@
 .ch-head { display: flex; flex-direction: column; }
 
 /* ── Chapter 01 ────────────────────────────────────────────────────── */
-.hero-grid { height: 100%; display: grid; grid-template-columns: minmax(340px, 36%) 1fr; gap: 3vw; align-items: center; }
+.hero-grid { height: 100%; display: grid; grid-template-columns: minmax(320px, 29%) 1fr; gap: 3vw; align-items: center; }
 .hero-copy { display: flex; flex-direction: column; gap: 2.4vh; }
 .hero-meta { font-size: 0.74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--slate); }
 .hero-title { font-size: clamp(3rem, min(5.3vw, 10vh), 6.6rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.92; }

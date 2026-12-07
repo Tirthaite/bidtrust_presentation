@@ -1,83 +1,114 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Screen, type Build } from '../components/Screen'
-import { AgentStation, ChatObj, Engine, IsoDefs, Packet, PdfObj, Receipt, ScanObj, SpreadsheetObj, Stack, WaveObj, FloorGrid, palette, Shadow } from '../iso/iso'
 import { inputByKind, type InputKind } from '../data/demo'
 import { useStore } from '../state/store'
+import {
+  IsoScene, Plate, Shadow, Flow, Packet, Token, Pill, curveD, palette,
+  TenderBinder, Phone, Scanner, VoiceDevice, PdfQuote, Spreadsheet,
+  SuperlinkedEngine, ENGINE_PORTS, ENGINE_STATE_LABEL, Workstation, ApprovalConsole, P, type EngineState, type Role, type TokenKind,
+} from '../components/isometric'
 
-const VB = { w: 1040, h: 700 }
-const ENGINE = { x: 560, y: 380 }
-const ENGINE_IN = { x: 560, y: 300 }
+const VB = { w: 1120, h: 720 }
+const INPUT_PLATE = { x: 238, y: 392 }
+const ENGINE = { x: 596, y: 404 }
+const AGENT_PLATE = { x: 918, y: 268 }
+const AGENT_SCALE = 0.78
+const APPROVE = { x: 948, y: 560 }
 
-const INPUTS: { kind: InputKind; x: number; y: number; color: string; cx: number; cy: number }[] = [
-  { kind: 'tender', x: 150, y: 96, color: palette.neutral, cx: 150, cy: 130 },
-  { kind: 'whatsapp', x: 345, y: 80, color: palette.mint, cx: 345, cy: 125 },
-  { kind: 'scan', x: 80, y: 285, color: palette.sand, cx: 80, cy: 320 },
-  { kind: 'voice', x: 270, y: 262, color: palette.violet, cx: 270, cy: 280 },
-  { kind: 'pdf', x: 120, y: 470, color: palette.coral, cx: 120, cy: 505 },
-  { kind: 'excel', x: 320, y: 500, color: palette.mint, cx: 320, cy: 535 },
+const INPUTS: { kind: InputKind; wx: number; wy: number; token: TokenKind }[] = [
+  { kind: 'tender', wx: -62, wy: -100, token: 'doc' },
+  { kind: 'scan', wx: -62, wy: 4, token: 'text' },
+  { kind: 'whatsapp', wx: 66, wy: -100, token: 'text' },
+  { kind: 'pdf', wx: -62, wy: 104, token: 'doc' },
+  { kind: 'voice', wx: 66, wy: 4, token: 'audio' },
+  { kind: 'excel', wx: 66, wy: 104, token: 'record' },
 ]
+const inPos = (i: (typeof INPUTS)[number]) => {
+  const [a, b] = P(i.wx, i.wy)
+  return { x: INPUT_PLATE.x + a, y: INPUT_PLATE.y + b }
+}
 
-const AGENTS = [
-  { id: 'validation', label: 'Validation', x: 820, y: 150 },
-  { id: 'rfi', label: 'RFI', x: 950, y: 225 },
-  { id: 'technical', label: 'Technical', x: 820, y: 300 },
-  { id: 'financial', label: 'Financial', x: 950, y: 375 },
+const AGENTS: { id: Role; label: string; wx: number; wy: number }[] = [
+  { id: 'validation', label: 'Validation', wx: -78, wy: -78 },
+  { id: 'rfi', label: 'RFI', wx: 78, wy: -78 },
+  { id: 'technical', label: 'Technical', wx: -78, wy: 78 },
+  { id: 'financial', label: 'Financial', wx: 78, wy: 78 },
 ]
-const REC = { x: 840, y: 540 }
+const agPos = (a: (typeof AGENTS)[number]) => {
+  const [x, y] = P(a.wx, a.wy)
+  return { x: AGENT_PLATE.x + x * AGENT_SCALE, y: AGENT_PLATE.y + y * AGENT_SCALE }
+}
+
+const ENG_IN = { x: ENGINE.x + ENGINE_PORTS.in.x, y: ENGINE.y + ENGINE_PORTS.in.y }
+const ENG_OUT = { x: ENGINE.x + ENGINE_PORTS.out.x, y: ENGINE.y + ENGINE_PORTS.out.y }
+
+const inPath = (i: (typeof INPUTS)[number]) => {
+  const p = inPos(i)
+  return curveD({ x: p.x + 40, y: p.y + 6 }, ENG_IN, 0.55)
+}
+const outPath = (a: (typeof AGENTS)[number]) => {
+  const p = agPos(a)
+  return curveD(ENG_OUT, { x: p.x - 44, y: p.y + 28 }, 0.5)
+}
+const recPath = `M${agPos(AGENTS[3]).x + 10} ${agPos(AGENTS[3]).y + 50} C${agPos(AGENTS[3]).x + 10} ${APPROVE.y - 60}, ${APPROVE.x + 10} ${APPROVE.y - 90}, ${APPROVE.x} ${APPROVE.y - 44}`
 
 function InputObject({ kind }: { kind: InputKind }) {
   switch (kind) {
-    case 'pdf': return <PdfObj />
-    case 'excel': return <SpreadsheetObj />
-    case 'whatsapp': return <ChatObj />
-    case 'voice': return <WaveObj animated />
-    case 'scan': return <ScanObj />
-    case 'tender': return <Stack n={7} w={66} d={88} accent={palette.blue} />
+    case 'tender': return <TenderBinder w={74} d={94} h={30} />
+    case 'whatsapp': return <Phone w={44} d={80} />
+    case 'scan': return <Scanner w={86} d={74} />
+    case 'voice': return <VoiceDevice w={80} d={56} />
+    case 'pdf': return <PdfQuote w={58} d={76} />
+    case 'excel': return <Spreadsheet w={70} d={66} />
   }
 }
 
-const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => {
-  const mx = (a.x + b.x) / 2
-  return `M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`
-}
+const STATES: [number, EngineState][] = [[0, 'idle'], [0.12, 'receive'], [0.3, 'extract'], [0.4, 'structure'], [0.5, 'embed'], [0.6, 'output']]
 
 export function Ch01Intro() {
   const [hover, setHover] = useState<InputKind | null>(null)
+  const [eng, setEng] = useState<EngineState>('idle')
+  const last = useRef<EngineState>('idle')
   const { reducedMotion } = useStore()
 
+  const onProgress = (p: number) => {
+    let s: EngineState = 'idle'
+    for (const [t, v] of STATES) if (p >= t) s = v
+    if (p >= 0.98) s = 'output'
+    if (s !== last.current) { last.current = s; setEng(s) }
+  }
+
   const build: Build = (tl, q) => {
-    tl.from(q('.hero-step'), { opacity: 0.25, stagger: 0.9, duration: 0.4 }, 0.3)
-    // inputs: data chips travel into the engine
+    tl.from(q('.hero-step'), { opacity: 0.3, stagger: 0.9, duration: 0.4 }, 0.3)
+    tl.from(q('.h-input'), { y: -14, stagger: 0.07, duration: 0.5, ease: 'power2.out' }, 0)
+    tl.from(q('.h-inflow'), { opacity: 0.3, stagger: 0.06, duration: 0.4 }, 0.3)
     INPUTS.forEach((inp, i) => {
-      const chip = q(`.chip-in-${inp.kind}`)
-      tl.fromTo(chip, { x: 0, y: 0, opacity: 0 }, { opacity: 1, duration: 0.15 }, i * 0.12)
-        .to(chip, { x: ENGINE_IN.x - inp.cx, y: ENGINE_IN.y - inp.cy, duration: 1.1, ease: 'power1.inOut' }, i * 0.12 + 0.1)
-        .to(chip, { opacity: 0, duration: 0.15 }, i * 0.12 + 1.15)
+      const tok = q(`.tok-in-${inp.kind}`)
+      tl.fromTo(tok, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.5 + i * 0.1)
+        .fromTo(tok, { motionPath: { path: inPath(inp), end: 0 } }, { motionPath: { path: inPath(inp), start: 0, end: 1 }, duration: 1.0, ease: 'power1.inOut' }, 0.5 + i * 0.1)
+        .to(tok, { opacity: 0, duration: 0.12 }, 1.45 + i * 0.1)
     })
-    tl.from(q('.inputs-dim'), { opacity: 1, duration: 0.6 }, 0.5)
-    tl.from(q('.hero-engine .engine-core'), { y: 26, duration: 0.6, ease: 'back.out(2)' }, 1.2)
-    tl.from(q('.engine-glow'), { opacity: 0, scale: 0.6, transformOrigin: '50% 50%', duration: 0.6 }, 1.25)
-    // structured output to agents
+    tl.from(q('.h-engine-glow'), { opacity: 0, duration: 0.6 }, 1.2)
+    tl.from(q('.h-outflow'), { opacity: 0.3, stagger: 0.08, duration: 0.4 }, 2.0)
     AGENTS.forEach((a, i) => {
-      const chip = q(`.chip-out-${a.id}`)
-      tl.fromTo(chip, { x: 0, y: 0, opacity: 0 }, { opacity: 1, duration: 0.1 }, 1.9 + i * 0.1)
-        .to(chip, { x: a.x - ENGINE.x, y: a.y - 20 - (ENGINE.y - 70), duration: 0.8, ease: 'power1.inOut' }, 1.95 + i * 0.1)
-        .to(chip, { opacity: 0, duration: 0.1 }, 2.75 + i * 0.1)
-      tl.from(q(`.agent-${a.id}`), { opacity: 0.3, filter: 'saturate(0)', duration: 0.4 }, 2.6 + i * 0.1)
+      const tok = q(`.tok-out-${a.id}`)
+      tl.fromTo(tok, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 2.1 + i * 0.1)
+        .fromTo(tok, { motionPath: { path: outPath(a), end: 0 } }, { motionPath: { path: outPath(a), start: 0, end: 1 }, duration: 0.8, ease: 'power1.inOut' }, 2.1 + i * 0.1)
+        .to(tok, { opacity: 0, duration: 0.1 }, 2.9 + i * 0.1)
+      tl.from(q(`.h-agent-${a.id}`), { filter: 'saturate(0.15) brightness(1.04)', duration: 0.4 }, 2.8 + i * 0.1)
     })
-    tl.from(q('.links-out'), { opacity: 0, duration: 0.5 }, 1.9)
-    tl.from(q('.links-rec'), { opacity: 0, duration: 0.4 }, 3.1)
-    tl.from(q('.hero-rec'), { y: 50, opacity: 0, duration: 0.8, ease: 'back.out(1.6)' }, 3.2)
-    tl.from(q('.hero-rec-label'), { opacity: 0, x: -10, duration: 0.5 }, 3.6)
+    tl.from(q('.h-recflow'), { opacity: 0.25, duration: 0.4 }, 3.3)
+    tl.from(q('.h-approve'), { y: 20, filter: 'saturate(0.2)', duration: 0.7, ease: 'power3.out' }, 3.4)
+    tl.from(q('.h-approve-pill'), { opacity: 0, y: 8, duration: 0.4 }, 3.8)
     tl.to({}, { duration: 0.6 })
   }
 
   const hov = hover ? inputByKind(hover) : null
-  const hovPos = hover ? INPUTS.find((i) => i.kind === hover)! : null
+  const hovPos = hover ? inPos(INPUTS.find((i) => i.kind === hover)!) : null
 
   return (
-    <Screen hold={0.7} build={build} className="hero" label="Chapter 01 hero">
+    <Screen hold={0.7} build={build} onProgress={onProgress} className="hero" label="Chapter 01 hero">
       <div className="hero-grid">
         <div className="hero-copy">
           <div className="hero-meta mono">BidTrust AI · Infer-a-Thon · Track 01</div>
@@ -91,6 +122,7 @@ export function Ch01Intro() {
             <li><span className="cap-n mono">02</span>Evaluate suppliers intelligently.</li>
             <li><span className="cap-n mono">03</span>Act with human-controlled commitments.</li>
           </ul>
+          <div className="powered"><span className="powered-dot" />Powered by <b>Superlinked SIE</b></div>
           <div className="scroll-cue" aria-hidden>
             <span>Scroll to explore</span>
             <span className="cue-line"><i /></span>
@@ -99,93 +131,94 @@ export function Ch01Intro() {
         </div>
 
         <div className="scene hero-scene">
-          <svg viewBox={`0 0 ${VB.w} ${VB.h}`} role="img" aria-label="Fragmented supplier inputs flow into the Superlinked SIE engine, then to four procurement agents, producing a recommendation">
-            <IsoDefs id="h" />
-            <g transform="translate(560 60)"><FloorGrid size={720} step={60} x={-120} y={-120} /></g>
-
-            {/* links */}
-            <g className="links-in" stroke={palette.slate} strokeOpacity={0.25} strokeDasharray="3 6" fill="none">
-              {INPUTS.map((i) => <path key={i.kind} id={`hp-${i.kind}`} d={curve({ x: i.cx, y: i.cy }, ENGINE_IN)} />)}
-            </g>
-            <g className="links-out" stroke={palette.blue} strokeOpacity={0.5} strokeDasharray="4 5" fill="none">
-              {AGENTS.map((a) => <path key={a.id} id={`ho-${a.id}`} d={curve({ x: ENGINE.x + 80, y: ENGINE.y - 70 }, { x: a.x - 40, y: a.y - 20 })} />)}
-            </g>
-            <g className="links-rec" stroke={palette.mint} strokeWidth={1.5} strokeOpacity={0.9} strokeDasharray="4 5" fill="none">
-              {AGENTS.map((a) => <path key={a.id} id={`hr-${a.id}`} d={curve({ x: a.x, y: a.y + 30 }, { x: REC.x + 10, y: REC.y + 10 })} />)}
-            </g>
+          <IsoScene w={VB.w} h={VB.h} gridOrigin={[ENGINE.x, ENGINE.y]} camera="ch1" label="Supplier inputs flow into the Superlinked SIE engine, then to four procurement agents, producing a recommendation that waits at a human approval console">
+            {/* flows */}
+            {INPUTS.map((i) => <g key={i.kind} className="h-inflow"><Flow d={inPath(i)} state="idle" /></g>)}
+            {AGENTS.map((a) => <g key={a.id} className="h-outflow"><Flow d={outPath(a)} state="active" color={palette.blue} /></g>)}
+            <g className="h-recflow"><Flow d={recPath} state="done" /></g>
 
             {/* inputs */}
-            <g className="inputs-dim" style={{ opacity: 0.82 }}>
+            <g data-focus="ch1-inputs">
+              <g transform={`translate(${INPUT_PLATE.x} ${INPUT_PLATE.y})`}>
+                <Shadow x={-140} y={-165} w={280} d={330} spread={10} round />
+                <Plate x={-140} y={-165} w={280} d={330} h={10} r={24} t="cream" />
+              </g>
               {INPUTS.map((inp) => {
                 const data = inputByKind(inp.kind)
+                const p = inPos(inp)
                 return (
-                  <g
-                    key={inp.kind}
-                    transform={`translate(${inp.x} ${inp.y})`}
-                    className={`hot ${hover === inp.kind ? 'is-hover' : ''}`}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`${data.label}: ${data.hover}`}
-                    onMouseEnter={() => setHover(inp.kind)}
-                    onMouseLeave={() => setHover(null)}
-                    onFocus={() => setHover(inp.kind)}
-                    onBlur={() => setHover(null)}
-                  >
-                    <Shadow w={60} d={80} spread={4} opacity={0.08} />
-                    <InputObject kind={inp.kind} />
-                    <text x={0} y={-18} textAnchor="middle" className="svg-label small">{data.label}</text>
+                  <g key={inp.kind} transform={`translate(${p.x} ${p.y - 10})`}>
+                    <g
+                      className={`h-input hot ${hover === inp.kind ? 'is-hover' : ''}`}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`${data.label}: ${data.hover}`}
+                      data-cue={`ch1-input-${inp.kind}`}
+                      onMouseEnter={() => setHover(inp.kind)}
+                      onMouseLeave={() => setHover(null)}
+                      onFocus={() => setHover(inp.kind)}
+                      onBlur={() => setHover(null)}
+                    >
+                      <InputObject kind={inp.kind} />
+                    </g>
                   </g>
                 )
               })}
+              <Pill x={INPUT_PLATE.x - 40} y={INPUT_PLATE.y + 196} text="supplier inputs · 6 formats" tone="paper" dot />
             </g>
 
             {/* engine */}
-            <g transform={`translate(${ENGINE.x} ${ENGINE.y})`} className="hero-engine">
-              <ellipse className="engine-glow" cx={0} cy={-70} rx={120} ry={60} fill={palette.coral} opacity={0.12} filter="url(#soft)" />
-              <Engine />
+            <g data-focus="ch1-engine">
+              <g transform={`translate(${ENGINE.x} ${ENGINE.y})`}>
+                <ellipse className="h-engine-glow" cx={0} cy={-40} rx={170} ry={90} fill="url(#iso-glow)" />
+                <SuperlinkedEngine state={eng} />
+              </g>
+              <Pill x={ENGINE.x} y={ENGINE.y - 172} text="Superlinked SIE" tone="coral" bold />
+              <Pill x={ENGINE.x} y={ENGINE.y + 150} text={ENGINE_STATE_LABEL[eng]} tone={eng === 'idle' ? 'paper' : 'ink'} dot />
             </g>
 
             {/* agents */}
-            {AGENTS.map((a) => (
-              <g key={a.id} transform={`translate(${a.x} ${a.y})`} className={`sat agent-${a.id}`}>
-                <AgentStation label={a.label} />
+            <g data-focus="ch1-agents">
+              <g transform={`translate(${AGENT_PLATE.x} ${AGENT_PLATE.y}) scale(${AGENT_SCALE})`}>
+                <Shadow x={-160} y={-160} w={320} d={320} spread={10} round />
+                <Plate x={-160} y={-160} w={320} d={320} h={10} r={28} t="#E4EBFC" />
               </g>
-            ))}
+              {AGENTS.map((a) => {
+                const p = agPos(a)
+                return (
+                  <g key={a.id} transform={`translate(${p.x} ${p.y - 8}) scale(${AGENT_SCALE})`}>
+                    <g className={`h-agent-${a.id}`}><Workstation role={a.id} status="running" /></g>
+                  </g>
+                )
+              })}
+              {AGENTS.map((a) => {
+                const p = agPos(a)
+                return <Pill key={a.id} x={p.x} y={p.y + 52} text={a.label} tone="blue" size={10.5} />
+              })}
+            </g>
 
-            {/* recommendation */}
-            <g transform={`translate(${REC.x} ${REC.y})`}>
-              <g className="hero-rec">
-                <Shadow w={50} d={78} spread={5} />
-                <Receipt t="mint" />
-              </g>
-              <g className="hero-rec-label">
-                <text x={-30} y={30} textAnchor="end" className="svg-label strong">Evidence-backed recommendation</text>
-                <text x={-30} y={50} textAnchor="end" className="svg-label muted">Human approval required</text>
+            {/* approval */}
+            <g data-focus="ch1-approval">
+              <g transform={`translate(${APPROVE.x} ${APPROVE.y}) scale(0.85)`}><g className="h-approve"><ApprovalConsole /></g></g>
+              <g className="h-approve-pill">
+                <Pill x={APPROVE.x - 10} y={APPROVE.y + 78} text="recommendation · human approval required" tone="amber" dot />
               </g>
             </g>
 
-            {/* travelling chips */}
-            {INPUTS.map((i) => (
-              <g key={i.kind} transform={`translate(${i.cx} ${i.cy})`}>
-                <g className={`chip chip-in-${i.kind}`}><polygon points="0,-7 12,0 0,7 -12,0" fill={i.color} stroke={palette.ink} strokeOpacity={0.2} /></g>
-              </g>
-            ))}
-            {AGENTS.map((a) => (
-              <g key={a.id} transform={`translate(${ENGINE.x} ${ENGINE.y - 70})`}>
-                <g className={`chip chip-out-${a.id}`}><polygon points="0,-7 12,0 0,7 -12,0" fill={palette.mint} stroke={palette.ink} strokeOpacity={0.2} /></g>
-              </g>
-            ))}
+            {/* travelling tokens (scroll-driven) */}
+            {INPUTS.map((i) => <g key={i.kind} className={`chip tok-in-${i.kind}`}><Token kind={i.token} /></g>)}
+            {AGENTS.map((a) => <g key={a.id} className={`chip tok-out-${a.id}`}><Token kind="record" /></g>)}
 
             {!reducedMotion && (
               <g className="ambient">
-                {INPUTS.map((i, k) => <Packet key={i.kind} path={curve({ x: i.cx, y: i.cy }, ENGINE_IN)} color={palette.coral} dur={3.4} delay={k * 0.55} r={3} />)}
-                {AGENTS.map((a, k) => <Packet key={a.id} path={curve({ x: ENGINE.x + 80, y: ENGINE.y - 70 }, { x: a.x - 40, y: a.y - 20 })} color={palette.blue} dur={2.6} delay={k * 0.4} r={3} />)}
+                {AGENTS.map((a, k) => <Packet key={a.id} path={outPath(a)} kind="record" dur={3} delay={k * 0.7} scale={0.85} />)}
+                {INPUTS.filter((_, k) => k % 2 === 0).map((i, k) => <Packet key={i.kind} path={inPath(i)} kind={i.token} dur={3.6} delay={k * 1.1} scale={0.85} />)}
               </g>
             )}
-          </svg>
+          </IsoScene>
 
           {hov && hovPos && (
-            <div className="tip" style={{ left: `${(hovPos.x / VB.w) * 100}%`, top: `${((hovPos.y + 90) / VB.h) * 100}%` }} role="tooltip">
+            <div className="tip" style={{ left: `${(hovPos.x / VB.w) * 100}%`, top: `${((hovPos.y + 60) / VB.h) * 100}%` }} role="tooltip">
               <strong>{hov.label}</strong>
               <span>{hov.hover}</span>
             </div>

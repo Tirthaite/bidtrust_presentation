@@ -1,11 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { StoreProvider, useStore, type Layout } from './state/store'
 import { nav, slugToIndex } from './state/nav'
+import { judge } from './state/judge'
 import { chapters } from './data/chapters'
 import { Hud, PresenterBar, toggleFullscreen } from './components/Hud'
 import { EvidenceDrawer, Inspector } from './components/Overlays'
+import { JudgeMode } from './components/presentation/JudgeMode'
 import { Ch01Intro } from './chapters/Ch01Intro'
 import { Ch02Problem } from './chapters/Ch02Problem'
 import { Ch03Agents } from './chapters/Ch03Agents'
@@ -14,7 +17,7 @@ import { Ch05Retrieval } from './chapters/Ch05Retrieval'
 import { Ch06Demo } from './chapters/Ch06Demo'
 import { Ch07Impact } from './chapters/Ch07Impact'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(ScrollTrigger, MotionPathPlugin)
 
 /** Vertical scroll pixels per horizontal pixel. Below 1 = less scrolling. */
 const SCROLL_RATIO = 0.8
@@ -173,10 +176,11 @@ function Story() {
       else if (k === 'e' || k === 'E') (drawer.open ? closeDrawer() : openDrawer())
       else if (k === 'm' || k === 'M') setMode(mode === 'business' ? 'engineering' : 'business')
       else if (k === 'Escape') closeDrawer()
+      else if (k === 'j' || k === 'J') judge.start({ chapter: active })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [presenter, setPresenter, drawer.open, closeDrawer, openDrawer, mode, setMode])
+  }, [presenter, setPresenter, drawer.open, closeDrawer, openDrawer, mode, setMode, active])
 
   // Print: jump every timeline to its final state.
   useEffect(() => {
@@ -210,6 +214,7 @@ function Story() {
       <PresenterBar />
       <Inspector />
       <EvidenceDrawer />
+      <JudgeMode />
     </div>
   )
 }

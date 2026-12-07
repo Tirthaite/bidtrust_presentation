@@ -4,7 +4,7 @@ import { Check, Copy, RotateCcw, Play, ShieldCheck } from 'lucide-react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, inr } from '../components/ui'
 import { JsonView } from '../components/JsonView'
-import { AgentStation, Box, Engine, Gate, IsoDefs, P, Receipt, Shadow, Stack, palette } from '../iso/iso'
+import { IsoScene, IsoDefs, Prism, RoundBlock, Footprint, Shadow, Flow, Pill, Note, Token, TenderBinder, PdfQuote, SuperlinkedEngine, Workstation, ComplianceGate, ApprovalConsole, P, palette, curveD, type Role } from '../components/isometric'
 import { agents } from '../data/agents'
 import { buildScenarioJson, scenario, type ScenarioSupplier } from '../data/demo'
 import { useStore } from '../state/store'
@@ -64,7 +64,7 @@ export function Ch06Demo() {
         .to(chip, { x: ENG.x - from.x, y: ENG.y - 80 - from.y, duration: 0.7, ease: 'power1.inOut' }, 0.7 + i * 0.1)
         .to(chip, { opacity: 0, duration: 0.1 }, 1.4 + i * 0.1)
     })
-    tl.from(q('.d-engine'), { opacity: 0.4, filter: 'saturate(0)', duration: 0.4 }, 1.0)
+    tl.from(q('.d-engine'), { y: 10, duration: 0.4 }, 1.0)
     // 02 agents
     agents.forEach((a, i) => {
       const chip = q(`.dco-${a.id}`)
@@ -86,7 +86,7 @@ export function Ch06Demo() {
     tl.from(q('.tok-status'), { opacity: 0, scale: 0.6, transformOrigin: '50% 50%', stagger: 0.1, duration: 0.3, ease: 'back.out(2)' }, 4.3)
     // 04 negotiation
     tl.from(q('.d-neg'), { opacity: 0, y: 20, duration: 0.4 }, 4.8)
-    tl.fromTo(q('.neg-old'), { opacity: 1 }, { opacity: 0.35, duration: 0.3 }, 5.2)
+    tl.from(q('.neg-old'), { opacity: 0, duration: 0.3 }, 5.2)
     tl.from(q('.neg-new'), { opacity: 0, x: -10, duration: 0.3 }, 5.3)
     // 05 clarification
     tl.from(q('.d-clar'), { opacity: 0, y: 20, duration: 0.4 }, 5.7)
@@ -116,35 +116,33 @@ export function Ch06Demo() {
           <p className="stage-caption" aria-live="polite">{STAGES[stage].c}</p>
 
           <div className="scene demo-scene">
-            <svg viewBox="0 0 1420 560" role="img" aria-label="Walkthrough: tender and three supplier quotations enter Superlinked SIE, four agents evaluate, Narmada is held at the compliance gate, Konkan is negotiated, a clarification is requested, and Deccan waits at the human approval gate">
-              <IsoDefs id="d" />
+            <IsoScene w={1420} h={560} gridOrigin={[ENG.x, ENG.y]} camera="ch6" label="Walkthrough: tender and three supplier quotations enter Superlinked SIE, four agents evaluate, Narmada is held at the compliance gate, Konkan is negotiated, a clarification is requested, and Deccan waits at the human approval console">
               {/* links */}
-              <g fill="none" strokeDasharray="3 6" stroke={palette.slate} strokeOpacity={0.3}>
-                {[...Object.values(SUP_POS), TENDER].map((p, i) => <path key={i} d={`M ${p.x + 20} ${p.y + 30} Q ${ENG.x - 140} ${p.y + 30} ${ENG.x - 60} ${ENG.y - 80}`} />)}
-                {Object.values(AG).map((p, i) => <path key={'a' + i} d={`M ${ENG.x + 60} ${ENG.y - 80} Q ${p.x - 80} ${p.y} ${p.x - 40} ${p.y - 20}`} stroke={palette.blue} />)}
-                {Object.values(AG).map((p, i) => <path key={'g' + i} d={`M ${p.x + 50} ${p.y} Q ${TOK_START.x - 40} ${p.y} ${TOK_START.x} ${TOK_START.y}`} stroke={palette.blue} />)}
-                <path d={`M ${GATE.x + 60} ${GATE.y + 20} L ${APPROVE.x - 60} ${APPROVE.y - 10}`} stroke={palette.mint} />
-              </g>
+              {[...Object.values(SUP_POS), TENDER].map((p, i) => <Flow key={i} d={curveD({ x: p.x + 30, y: p.y + 20 }, { x: ENG.x - 70, y: ENG.y - 30 }, 0.6)} state="idle" />)}
+              {Object.values(AG).map((p, i) => <Flow key={'a' + i} d={curveD({ x: ENG.x + 70, y: ENG.y - 30 }, { x: p.x - 40, y: p.y + 10 }, 0.5)} state="active" color={palette.blue} />)}
+              {Object.values(AG).map((p, i) => <Flow key={'g' + i} d={curveD({ x: p.x + 44, y: p.y + 6 }, { x: TOK_START.x - 30, y: TOK_START.y }, 0.5)} state="idle" />)}
+              <Flow d={`M ${TOK_END.Deccan.x + 30} ${TOK_END.Deccan.y + 10} C ${TOK_END.Deccan.x + 70} ${TOK_END.Deccan.y + 10}, ${APPROVE.x - 90} ${APPROVE.y}, ${APPROVE.x - 60} ${APPROVE.y}`} state="done" />
+              <g transform={`translate(${TOK_END.Narmada.x} ${TOK_END.Narmada.y})`}><Footprint x={-30} y={-30} w={60} d={60} color={palette.red} dash="5 4" opacity={0.9} /></g>
+              <Flow d={`M ${TOK_START.x} ${TOK_START.y} L ${TOK_END.Narmada.x + 10} ${TOK_END.Narmada.y + 22}`} state="blocked" />
 
-              <g transform={`translate(${TENDER.x} ${TENDER.y})`} className="d-tender">
-                <Shadow x={-10} y={-10} w={86} d={110} />
-                <Stack n={12} w={76} d={100} accent={palette.blue} />
-                <text x={0} y={-62} textAnchor="middle" className="svg-label strong small">Tender · 60 pages</text>
-              </g>
+              <g transform={`translate(${TENDER.x} ${TENDER.y})`} data-focus="ch6-tender"><g className="d-tender">
+                <g transform="scale(0.85)"><TenderBinder /></g>
+                <Pill x={0} y={-74} text="tender · 60 pages" tone="paper" size={10} bold />
+              </g></g>
               {scenario.suppliers.map((s) => (
-                <g key={s.name} transform={`translate(${SUP_POS[s.name].x} ${SUP_POS[s.name].y})`} className="d-sup">
-                  <Stack n={3} w={44} d={58} accent={palette.sand} />
-                  <text x={0} y={-22} textAnchor="middle" className="svg-label small">{s.name}</text>
-                </g>
+                <g key={s.name} transform={`translate(${SUP_POS[s.name].x} ${SUP_POS[s.name].y})`} data-focus="ch6-suppliers"><g className="d-sup">
+                  <g transform="scale(0.62)"><PdfQuote /></g>
+                  <Pill x={0} y={-46} text={s.name} tone="paper" size={10} />
+                </g></g>
               ))}
 
-              <g transform={`translate(${ENG.x} ${ENG.y})`} className="d-engine sat"><Engine scale={0.78} /></g>
+              <g transform={`translate(${ENG.x} ${ENG.y})`} data-focus="ch6-engine"><g className="d-engine"><g transform="scale(0.62)"><SuperlinkedEngine state="structure" /></g></g></g>
 
               {agents.map((a) => {
                 const final = a.id === 'rfi' ? { t: 'Clarification required', c: palette.amber } : { t: 'Completed', c: palette.mint }
                 return (
-                  <g key={a.id} transform={`translate(${AG[a.id].x} ${AG[a.id].y})`}>
-                    <g className={`sat d-ag-${a.id}`}><AgentStation label={a.short} /></g>
+                  <g key={a.id} transform={`translate(${AG[a.id].x} ${AG[a.id].y})`} data-focus={`ch6-agent-${a.id}`}>
+                    <g className={`d-ag-${a.id}`} transform="scale(0.6)"><Workstation role={a.id as Role} status={a.id === 'rfi' ? 'waiting' : 'done'} /></g>
                     <g transform="translate(0 -84)">
                       <StatusPill cls={`st-pending-${a.id}`} text="Pending" color="#fff" stroke={palette.neutral} />
                       <StatusPill cls={`st-processing-${a.id}`} text="Processing" color="#fff" stroke={palette.blue} start={0} />
@@ -154,53 +152,50 @@ export function Ch06Demo() {
                 )
               })}
 
-              <g transform={`translate(${GATE.x} ${GATE.y})`} className="d-gate">
-                <Gate t="neutral" barTone="red" />
-                <text x={0} y={46} textAnchor="middle" className="svg-label strong small">Compliance gate</text>
+              <g transform={`translate(${GATE.x} ${GATE.y})`} className="d-gate" data-focus="ch6-gate">
+                <g transform="scale(0.8)"><ComplianceGate state="hold" /></g>
+                <Pill x={0} y={54} text="compliance gate" tone="paper" size={10} bold />
               </g>
 
               {scenario.suppliers.map((s) => (
                 <g key={s.name} transform={`translate(${TOK_END[s.name].x} ${TOK_END[s.name].y})`}>
                   <g className={`tok-${s.name}`}>
-                    <Box x={-14} y={-14} w={28} d={28} h={16} t={s.status === 'held' ? 'red' : 'mint'} />
-                    <g className="tok-status" transform="translate(0 -40)">
-                      <rect x={-72} y={-12} width={144} height={22} rx={11} fill={statusTone[s.status]} />
-                      <text x={0} y={3} textAnchor="middle" className="svg-label tiny on-dark strong">{s.name} · {statusLabel[s.status]}</text>
-                    </g>
+                    <RoundBlock x={-16} y={-16} w={32} d={32} h={16} r={8} t={s.status === 'held' ? 'red' : 'mint'} />
+                    <g transform="translate(0 -22)"><Token kind={s.status === 'held' ? 'hold' : 'check'} /></g>
+                    <g transform="translate(0 -52)"><g className="tok-status">
+                      <Pill x={0} y={0} text={`${s.name} · ${statusLabel[s.status]}`} tone={s.status === 'held' ? 'red' : 'mint'} size={10} bold />
+                    </g></g>
                   </g>
                 </g>
               ))}
 
-              <g className="d-neg" transform="translate(1180 180)">
-                <rect x={-80} y={-34} width={170} height={56} rx={14} fill="#fff" stroke={palette.blue} />
-                <text x={-66} y={-14} className="svg-label tiny muted">Konkan · negotiated</text>
-                <text x={-66} y={8} className="svg-label strong neg-old" textDecoration="line-through">{inr(scenario.negotiation.initialInr)}</text>
-                <text x={10} y={8} className="svg-label strong neg-new">› {inr(scenario.negotiation.revisedInr)}</text>
-              </g>
-              <g className="d-clar" transform="translate(880 90)">
-                <rect x={-90} y={-24} width={190} height={42} rx={14} fill="#fff" stroke={palette.amber} strokeWidth={1.5} />
-                <text x={-76} y={2} className="svg-label small">“4 or 6 sq mm?” · asks supplier</text>
-              </g>
+              <g transform="translate(1110 150)" data-focus="ch6-neg"><g className="d-neg">
+                <Note x={0} y={0} w={190} title="Konkan · negotiated" tone="blue" hl={1} lines={[`was  ${inr(scenario.negotiation.initialInr)}`, `now  ${inr(scenario.negotiation.revisedInr)}`]} />
+                <path className="neg-old" d="M46 40 H106" stroke={palette.red} strokeWidth={2} />
+                <g className="neg-new" />
+              </g></g>
+              <g transform="translate(590 300)" data-focus="ch6-clar"><g className="d-clar">
+                <Pill x={0} y={0} text="“4 or 6 sq mm?” · RFI asks supplier" tone="amber" dot size={10.5} />
+              </g></g>
 
-              <g transform={`translate(${APPROVE.x} ${APPROVE.y})`}>
-                <g className="d-approve sat"><Gate t="amber" barTone="amber" /></g>
+              <g transform={`translate(${APPROVE.x} ${APPROVE.y})`} data-focus="ch6-approve">
+                <g className="d-approve" transform="scale(0.72)"><ApprovalConsole /></g>
                 <g className="d-approve-lbl">
-                  <text x={0} y={46} textAnchor="middle" className="svg-label strong small">Human approval</text>
-                  <text x={0} y={64} textAnchor="middle" className="svg-label tiny muted">Pending · no PO issued</text>
+                  <Pill x={0} y={58} text="human approval · pending" tone="amber" dot size={10} />
+                  <Pill x={0} y={84} text="no PO issued" tone="paper" size={9.5} />
                 </g>
               </g>
-              <g className="d-json" transform="translate(1330 230)">
-                <Receipt t="paper" lines={5} />
-                <text x={6} y={-12} textAnchor="middle" className="svg-label tiny mono">{'{ JSON }'}</text>
-              </g>
+              <g transform="translate(1250 200)" data-focus="ch6-json"><g className="d-json">
+                <Note x={0} y={0} w={150} title="{ json }" lines={['scenario: synthetic', 'approval: pending', 'commitment: false']} />
+              </g></g>
 
               {/* travelling chips */}
               {(['Narmada', 'Konkan', 'Deccan', 'tender'] as const).map((k) => {
                 const p = k === 'tender' ? TENDER : SUP_POS[k]
-                return <g key={k} transform={`translate(${p.x} ${p.y})`}><g className={`chip dc-${k}`}><polygon points="0,-6 11,0 0,6 -11,0" fill={palette.coral} /></g></g>
+                return <g key={k} transform={`translate(${p.x} ${p.y})`}><g className={`chip dc-${k}`}><Token kind="doc" /></g></g>
               })}
-              {agents.map((a) => <g key={a.id} transform={`translate(${ENG.x} ${ENG.y - 80})`}><g className={`chip dco-${a.id}`}><polygon points="0,-6 11,0 0,6 -11,0" fill={palette.mint} /></g></g>)}
-            </svg>
+              {agents.map((a) => <g key={a.id} transform={`translate(${ENG.x} ${ENG.y - 80})`}><g className={`chip dco-${a.id}`}><Token kind="record" /></g></g>)}
+            </IsoScene>
           </div>
         </div>
       </Screen>
@@ -213,8 +208,9 @@ export function Ch06Demo() {
 function StatusPill({ cls, text, color, stroke, start }: { cls: string; text: string; color: string; stroke?: string; start?: number }) {
   return (
     <g className={cls} style={start === 0 ? { opacity: 0 } : undefined}>
-      <rect x={-62} y={-11} width={124} height={22} rx={11} fill={color} stroke={stroke ?? 'none'} />
-      <text x={0} y={4} textAnchor="middle" className="svg-label tiny strong">{text}</text>
+      <rect x={-60} y={-9} width={124} height={22} rx={11} fill="#202536" />
+      <rect x={-62} y={-11} width={124} height={22} rx={11} fill={color} stroke={stroke ?? "#202536"} strokeWidth={1.6} />
+      <text x={0} y={4} textAnchor="middle" className="iso-mono" fontSize={10} fontWeight={700} fill="#202536">{text}</text>
     </g>
   )
 }
@@ -268,7 +264,7 @@ function ComparisonNegotiationClarification() {
           <h3 className="subhead">The cheapest bid is not automatically the right one.</h3>
           <div className="pillars">
             <svg viewBox="-50 -290 520 370" role="img" aria-label="Quotation pillars for Narmada, Konkan and Deccan">
-              <IsoDefs id="c" />
+              <IsoDefs />
               {scenario.suppliers.map((s, i) => {
                 const h = (s.quoteInr / max) * 170
                 const [x, y] = P(i * 95, -i * 95)
@@ -277,7 +273,7 @@ function ComparisonNegotiationClarification() {
                   <g key={s.name} transform={`translate(${x + 70} ${y - 10})`}>
                     <g className="hot" role="button" tabIndex={0} aria-label={`Inspect ${s.name}: ${inr(s.quoteInr)}, ${statusLabel[s.status]}`} onClick={() => openSupplier(s)} onKeyDown={(e) => e.key === 'Enter' && openSupplier(s)}>
                       <Shadow x={-30} y={-30} w={60} d={60} spread={6} />
-                      <g className="pillar"><Box x={-30} y={-30} w={60} d={60} h={h} t={s.status === 'held' ? 'red' : 'mint'} sw={sel ? 2.5 : 1} /></g>
+                      <g className="pillar"><Prism x={-30} y={-30} w={60} d={60} h={h} t={s.status === 'held' ? 'red' : 'mint'} sw={sel ? 3 : 2} /></g>
                       <text x={0} y={-h - 66} textAnchor="middle" className="svg-label strong">{inr(s.quoteInr)}</text>
                       <text x={0} y={-h - 48} textAnchor="middle" className={`svg-label tiny strong ${s.status === 'held' ? 'red' : 'mint'}`}>{statusLabel[s.status]}</text>
                       <text x={0} y={50} textAnchor="middle" className="svg-label strong small">{s.name}</text>
@@ -333,7 +329,7 @@ function ComparisonNegotiationClarification() {
             <div className="cl-step options" role="group" aria-label="Simulate supplier reply">
               <span className="small muted">Simulate the supplier's reply:</span>
               {scenario.clarification.options.map((o) => (
-                <button key={o} type="button" className={`btn ${choice === o ? 'on' : ''}`} aria-pressed={choice === o} onClick={() => setDemo({ clarification: o })}>{o}</button>
+                <button key={o} type="button" data-cue={`ch6-clar-${o.split(' ')[0]}`} className={`btn ${choice === o ? 'on' : ''}`} aria-pressed={choice === o} onClick={() => setDemo({ clarification: o })}>{o}</button>
               ))}
             </div>
             {choice && (
@@ -398,8 +394,8 @@ function AuthorizationAndJson() {
           <h3 className="subhead">Money moves only after a person says yes.</h3>
           <div className={`auth-stage ${demo.approved ? 'approved' : ''}`}>
             <svg viewBox="-200 -150 400 230" role="img" aria-label={demo.approved ? 'Approval gate open: simulated approval recorded' : 'Approval gate closed: awaiting human approval'}>
-              <IsoDefs id="g" />
-              <g transform="scale(1.6)"><Gate t={demo.approved ? 'mint' : 'amber'} barTone={demo.approved ? 'mint' : 'amber'} open={demo.approved} /></g>
+              <IsoDefs />
+              <g transform="translate(0 -20) scale(1.25)" data-cue="ch6-approval-console"><ApprovalConsole approved={demo.approved} /></g>
               <text x={0} y={60} textAnchor="middle" className="svg-label strong">{demo.approved ? 'Approved (simulated)' : 'Awaiting human approval'}</text>
             </svg>
             <div className="auth-rec">
@@ -410,7 +406,7 @@ function AuthorizationAndJson() {
           </div>
           <div className="row-actions">
             {!demo.approved ? (
-              <button type="button" className="btn primary" onClick={approve}><ShieldCheck size={16} /> Approve simulated purchase order</button>
+              <button type="button" className="btn primary" data-cue="ch6-approve-btn" onClick={approve}><ShieldCheck size={16} /> Approve simulated purchase order</button>
             ) : (
               <button type="button" className="btn" onClick={resetDemo}><RotateCcw size={14} /> Reset</button>
             )}

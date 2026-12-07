@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, Maximize, Minimize, Presentation, Printer, ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react'
+import { Clapperboard, BookOpen, Maximize, Minimize, Presentation, Printer, ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react'
 import { chapters } from '../data/chapters'
 import { useStore } from '../state/store'
 import { nav } from '../state/nav'
 import { Segmented } from './ui'
+import { judge } from '../state/judge'
 
 export const toggleFullscreen = () => {
   if (document.fullscreenElement) document.exitFullscreen?.()
@@ -47,6 +48,7 @@ export function Hud() {
           <span>{ch.title}</span>
         </div>
         <div className="hud-actions">
+          <button type="button" className="judge-start nb-btn" onClick={() => judge.start({ chapter: active })} title="Start Judge Mode from this chapter (J)"><Clapperboard size={15} /> <span>Judge Mode</span></button>
           <Segmented label="Explanation mode" value={mode} onChange={setMode} options={[{ value: 'business', label: 'Business' }, { value: 'engineering', label: 'Engineering' }]} />
           <button type="button" className="icon-btn" onClick={() => openDrawer()} title="Research & evidence (E)" aria-label="Open research and evidence drawer"><BookOpen size={17} /></button>
           <button type="button" className={`icon-btn ${presenter ? 'on' : ''}`} onClick={() => setPresenter(!presenter)} title="Presenter mode (P)" aria-label="Toggle presenter mode" aria-pressed={presenter}><Presentation size={17} /></button>

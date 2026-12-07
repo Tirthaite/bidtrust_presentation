@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { useStore } from '../state/store'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(ScrollTrigger, MotionPathPlugin)
 
 export type Q = (selector: string) => Element[]
 export type Build = (tl: gsap.core.Timeline, q: Q) => void
