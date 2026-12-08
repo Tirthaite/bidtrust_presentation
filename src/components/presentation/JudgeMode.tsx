@@ -19,6 +19,16 @@ import { WelcomeArt } from './WelcomeArt'
 
 type Status = 'off' | 'playing' | 'paused' | 'manual' | 'ended'
 
+export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const
+const SPEED_KEY = 'bt-judge-speed'
+const readSpeed = (): number => {
+  try {
+    const v = Number(localStorage.getItem(SPEED_KEY))
+    return (SPEEDS as readonly number[]).includes(v) ? v : 1
+  } catch { return 1 }
+}
+const fmtSpeed = (v: number) => `${v}×`
+
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
@@ -34,11 +44,14 @@ export function JudgeMode() {
   const [captions, setCaptions] = useState(true)
   const [muted, setMuted] = useState(false)
   const [volume, setVolume] = useState(0.9)
+  const [speed, setSpeedState] = useState<number>(readSpeed)
+  // Single source of truth for the playback rate, read by the frame loop and the audio element.
+  const rate = useRef<number>(speed)
 
   const audio = useRef<HTMLAudioElement | null>(null)
   const st = useRef({ status: 'off' as Status, seg: -1, virtual: false, vLocal: 0, last: 0, focus: undefined as string | null | undefined, cursor: undefined as string | null | undefined, fired: new Set<string>(), uiAt: 0 })
   const cursorEl = useRef<HTMLDivElement>(null)
-  const cur = useRef({ x: -100, y: -100, fromX: 0, fromY: 0, k: 1, visible: false, pendingClick: null as null | { id: string; at: number } })
+  const cur = useRef({ x: -100, y: -100, fromX: 0, fromY: 0, k: 1, visible: false, pendingClick: null as null | { id: string; wait: number } })
 
   const setS = (s: Status) => { st.current.status = s; judge.active = s === 'playing' || s === 'paused'; setStatus(s) }
 
@@ -63,6 +76,8 @@ export function JudgeMode() {
       a.load()
     }
     const apply = () => {
+      a.defaultPlaybackRate = rate.current
+      a.playbackRate = rate.current
       try { a.currentTime = local } catch { /* metadata not ready */ }
       s.virtual = false
       if (!play) return
@@ -102,6 +117,16 @@ export function JudgeMode() {
     loadSeg(seg.index, local, play)
   }, [loadSeg])
 
+  const setSpeed = useCallback((v: number) => {
+    if (!(SPEEDS as readonly number[]).includes(v)) return
+    rate.current = v
+    setSpeedState(v)
+    try { localStorage.setItem(SPEED_KEY, String(v)) } catch { /* private mode */ }
+    const a = audio.current
+    if (a) { a.defaultPlaybackRate = v; a.playbackRate = v } // keeps position; no reload
+    document.documentElement.style.setProperty('--judge-rate', String(v))
+  }, [])
+
   /* ── Start / stop ──────────────────────────────────────────────── */
 
   const start = useCallback((opts?: { chapter?: number }) => {
@@ -136,12 +161,19 @@ export function JudgeMode() {
   }, [])
 
   useEffect(() => { judge.start = start }, [start])
+  useEffect(() => {
+    document.documentElement.style.setProperty('--judge-rate', String(rate.current))
+    return () => { document.documentElement.style.removeProperty('--judge-rate') }
+  }, [])
 
   /* ── Audio element ─────────────────────────────────────────────── */
 
   useEffect(() => {
     const a = new Audio()
     a.preload = 'auto'
+    a.defaultPlaybackRate = rate.current
+    a.playbackRate = rate.current
+    a.preservesPitch = true
     audio.current = a
     const onEnded = () => {
       const s = st.current
@@ -172,7 +204,7 @@ export function JudgeMode() {
       const seg: TSeg = timeline[s.seg]
       const playing = s.status === 'playing'
       if (playing && s.virtual) {
-        s.vLocal += dt
+        s.vLocal += dt * rate.current
         if (s.vLocal >= seg.dur) {
           if (s.seg + 1 < timeline.length) { loadSeg(s.seg + 1, 0, true); return }
           setS('ended'); clearFocus(); cur.current.visible = false; return
@@ -216,7 +248,7 @@ export function JudgeMode() {
               const t = document.querySelector(`[data-cue="${cue.cursor}"]`)
               if (t instanceof HTMLElement) t.click()
               else t?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-            } else cur.current.pendingClick = { id: cue.cursor, at: ts + 1100 }
+            } else cur.current.pendingClick = { id: cue.cursor, wait: 1100 }
           }
         })
       }
@@ -229,7 +261,8 @@ export function JudgeMode() {
         if (target && k.visible) {
           const r = target.getBoundingClientRect()
           const tx = r.left + r.width / 2, ty = r.top + r.height / 2
-          if (playing) k.k = Math.min(1, k.k + dt / 0.95)
+          if (playing) k.k = Math.min(1, k.k + (dt * rate.current) / 0.95)
+          if (playing && k.pendingClick) k.pendingClick.wait -= dt * 1000 * rate.current
           const e = ease(k.k)
           const mx = (k.fromX + tx) / 2 - (ty - k.fromY) * 0.18
           const my = (k.fromY + ty) / 2 + (tx - k.fromX) * 0.18
@@ -238,7 +271,7 @@ export function JudgeMode() {
           if (k.k >= 1) { k.fromX = k.x; k.fromY = k.y }
           el.style.transform = `translate(${k.x}px, ${k.y}px)`
           el.classList.add('on')
-          if (playing && k.pendingClick && k.pendingClick.id === s.cursor && k.k >= 1 && ts >= k.pendingClick.at) {
+          if (playing && k.pendingClick && k.pendingClick.id === s.cursor && k.k >= 1 && k.pendingClick.wait <= 0) {
             k.pendingClick = null
             el.classList.remove('click'); void el.offsetWidth; el.classList.add('click')
             if (target instanceof HTMLElement) target.click()
@@ -350,6 +383,12 @@ export function JudgeMode() {
           <button type="button" className="jb-btn primary" onClick={() => (status === 'playing' ? pause() : status === 'ended' ? start() : resume())} aria-label={status === 'playing' ? 'Pause' : 'Play'}>
             {status === 'playing' ? <Pause size={17} /> : <Play size={17} />}
           </button>
+          <label className="jb-speed" title="Playback speed">
+            <span className="sr-only">Playback speed</span>
+            <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Playback speed">
+              {SPEEDS.map((v) => <option key={v} value={v}>{fmtSpeed(v)}</option>)}
+            </select>
+          </label>
           <button type="button" className="jb-btn" onClick={() => start()} aria-label="Restart" title="Restart"><RotateCcw size={15} /></button>
           <button type="button" className="jb-btn" onClick={() => chapterNav(-1)} aria-label="Previous chapter" title="Previous chapter"><SkipBack size={15} /></button>
           <button type="button" className="jb-btn" onClick={() => chapterNav(1)} aria-label="Next chapter" title="Next chapter"><SkipForward size={15} /></button>
