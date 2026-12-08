@@ -19,8 +19,17 @@
   --f-head: 'Space Grotesk', system-ui, sans-serif;
   --f-body: 'Inter', system-ui, sans-serif;
   --f-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --hud-h: 60px;
-  --bot-h: 58px;
+  /* Bar sizes. The *-base values size the bars; --hud-h / --bot-h / --app-h / --avail-h are the
+     measured results published by layout/safeArea.ts and used by every layout rule. */
+  --hud-base: 60px;
+  --bot-base: 58px;
+  --hud-h: var(--hud-base);
+  --bot-h: var(--bot-base);
+  --app-h: 100vh;
+  --avail-h: calc(var(--app-h) - var(--hud-h) - var(--bot-h));
+  --gap-y: clamp(10px, 2.2vh, 24px);
+  --gap-x: 3.6vw;
+  --bleed: 8px;
   --r: 14px;
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
@@ -61,11 +70,15 @@ em { font-style: normal; color: var(--slate); }
 .screen { position: relative; }
 .stage { position: relative; }
 
-.layout-horizontal .story { height: 100vh; overflow: hidden; }
-.layout-horizontal .track { display: flex; height: 100vh; width: max-content; will-change: transform; }
-.layout-horizontal .chapter { display: flex; height: 100vh; flex: none; background: linear-gradient(90deg, var(--prev) 0, var(--bg) 30vw, var(--bg) 100%); }
-.layout-horizontal .screen { flex: none; height: 100vh; width: calc((var(--sw) + var(--hold)) * 100vw); }
-.layout-horizontal .stage { width: calc(var(--sw) * 100vw); height: 100vh; padding: calc(var(--hud-h) + 2.2vh) 3.6vw calc(var(--bot-h) + 2.2vh); will-change: transform; }
+.layout-horizontal .story { height: var(--app-h); overflow: hidden; }
+.layout-horizontal .track { display: flex; height: var(--app-h); width: max-content; will-change: transform; }
+.layout-horizontal .chapter { display: flex; height: var(--app-h); flex: none; background: linear-gradient(90deg, var(--prev) 0, var(--bg) 30vw, var(--bg) 100%); }
+.layout-horizontal .screen { flex: none; height: var(--app-h); width: calc((var(--sw) + var(--hold)) * 100vw); }
+/* The stage is exactly one viewport tall. Its padding is the measured safe area, so the content box
+   is always the space between the two bars. Direct children share that box; none can outgrow it. */
+.layout-horizontal .stage { width: calc(var(--sw) * 100vw); height: var(--app-h); padding: calc(var(--hud-h) + var(--gap-y)) var(--gap-x) calc(var(--bot-h) + var(--gap-y)); display: flex; flex-direction: column; will-change: transform; }
+.layout-horizontal .stage > .ch-layout, .layout-horizontal .stage > .hero-grid { flex: 1 1 0; min-height: 0; height: auto; }
+.layout-horizontal .stage > :not(.ch-layout):not(.hero-grid) { flex: none; }
 
 .layout-vertical .chapter, .layout-static .chapter, .layout-pending .chapter { background: linear-gradient(180deg, var(--prev) 0, var(--bg) 220px, var(--bg) 100%); }
 .layout-vertical .stage, .layout-static .stage, .layout-pending .stage { padding: 48px 20px 40px; }
@@ -78,6 +91,33 @@ em { font-style: normal; color: var(--slate); }
 .two-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; align-items: start; }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3vw; align-items: start; }
 .ch-copy { display: flex; flex-direction: column; gap: 1.6vh; max-width: 520px; }
+/* ── Scroll regions (desktop) ────────────────────────────────────────
+   Every column that holds text or cards is a scroll region bounded by the stage. Content taller than
+   the safe area scrolls inside its own column; headers, illustrations and the bars stay put.
+   Columns are items of a one-row grid whose row is exactly the available height. */
+.layout-horizontal :is(.two-col, .three, .two-equal, .ch5-grid, .sim-layout, .calc, .impact-grid, .hero-grid, .pg) { grid-template-rows: minmax(0, 1fr); }
+.layout-horizontal :is(.two-col, .three, .two-equal, .ch5-grid, .sim-layout, .calc, .impact-grid, .hero-grid, .pg) > :not(.scene),
+.layout-horizontal :is(.exhibits, .specimens, .metrics) {
+  min-height: 0; max-height: 100%;
+  overflow-y: auto; overflow-x: hidden;
+  scroll-behavior: smooth; scroll-padding-block: 14px; scrollbar-width: thin; scrollbar-color: rgba(32, 37, 54, .25) transparent;
+}
+/* Columns without their own card chrome get side room so shadows and focus rings are not clipped. */
+.layout-horizontal :is(.two-col, .three, .two-equal, .ch5-grid, .sim-layout, .calc, .impact-grid, .hero-grid, .pg) > :not(.scene):not(.explorer):not(.proposition):not(.calc-out):not(.impact-cmp),
+.layout-horizontal :is(.exhibits, .specimens, .metrics) {
+  padding: 6px var(--bleed) 14px; margin: -6px calc(var(--bleed) * -1) -14px;
+}
+.layout-horizontal :is(.exhibits, .specimens, .metrics) { flex: 1 1 0; align-content: start; }
+.layout-horizontal .impact-cmp { overflow: visible; }
+/* In a stacked chapter layout only the designated flexible region (scene or scroll region) absorbs height. */
+.layout-horizontal .ch-layout > :is(.section-head, .ch7-head, .d-head, .stages, .stage-caption, .pe-row, .closing, .ch-head) { flex: none; }
+/* Inner scrolling never hands over to chapter navigation by accident (see layout/scrollGuard.ts for wheels). */
+@media (pointer: coarse) {
+  .layout-horizontal :is(.two-col, .three, .two-equal, .ch5-grid, .sim-layout, .calc, .impact-grid, .hero-grid, .pg) > :not(.scene),
+  .layout-horizontal :is(.exhibits, .specimens, .metrics), .explorer, .json { overscroll-behavior-y: contain; }
+}
+@media (prefers-reduced-motion: reduce) { .layout-horizontal * { scroll-behavior: auto !important; } }
+
 .scene { position: relative; min-height: 0; height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; }
 .scene > svg { width: 100%; height: 100%; max-height: 100%; overflow: visible; }
 
@@ -156,12 +196,12 @@ em { font-style: normal; color: var(--slate); }
 .pill.recommended { background: var(--mint); color: #134C39; }
 
 /* ── HUD ───────────────────────────────────────────────────────────── */
-.hud-top { position: fixed; inset: 0 0 auto 0; height: var(--hud-h); z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 22px; background: linear-gradient(180deg, rgba(250, 249, 246, .94), rgba(250, 249, 246, .7)); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(230, 224, 215, .6); }
+.hud-top { position: fixed; inset: 0 0 auto 0; height: var(--hud-base); z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 22px; background: linear-gradient(180deg, rgba(250, 249, 246, .94), rgba(250, 249, 246, .7)); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(230, 224, 215, .6); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--f-head); font-weight: 700; font-size: 1.02rem; }
 .hud-chapter { display: flex; gap: 10px; align-items: center; font-size: 0.85rem; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-chapter .mono { color: var(--ink); font-weight: 500; }
 .hud-actions { display: flex; align-items: center; gap: 6px; }
-.hud-bottom { position: fixed; inset: auto 0 0 0; height: var(--bot-h); z-index: 40; display: grid; grid-template-columns: 240px 1fr 100px; align-items: center; gap: 16px; padding: 0 22px; background: linear-gradient(0deg, rgba(250, 249, 246, .95), rgba(250, 249, 246, .7)); backdrop-filter: blur(10px); border-top: 1px solid rgba(230, 224, 215, .6); }
+.hud-bottom { position: fixed; inset: auto 0 0 0; height: calc(var(--bot-base) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 40; display: grid; grid-template-columns: 240px 1fr 100px; align-items: center; gap: 16px; padding: 0 22px; background: linear-gradient(0deg, rgba(250, 249, 246, .95), rgba(250, 249, 246, .7)); backdrop-filter: blur(10px); border-top: 1px solid rgba(230, 224, 215, .6); }
 .engine-motif { display: flex; align-items: center; gap: 8px; }
 .motif-k { font-size: 0.66rem; letter-spacing: .12em; color: var(--coral-ink); font-weight: 500; }
 .motif-s { font-size: 0.78rem; color: var(--slate); white-space: nowrap; }
@@ -218,7 +258,7 @@ em { font-style: normal; color: var(--slate); }
 .align-list { padding-left: 1.1em; font-size: 0.86rem; }
 
 /* ── Inspector ─────────────────────────────────────────────────────── */
-.inspector { position: fixed; right: 22px; bottom: calc(var(--bot-h) + 16px); z-index: 50; width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - var(--hud-h) - var(--bot-h) - 40px); overflow-y: auto; background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 24px 60px rgba(32, 37, 54, .18); border-top: 4px solid var(--it); animation: rise .3s var(--ease); }
+.inspector { position: fixed; right: 22px; bottom: calc(var(--bot-h) + 16px); z-index: 50; width: min(380px, calc(100vw - 32px)); max-height: calc(var(--avail-h) - 32px); overflow-y: auto; background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 24px 60px rgba(32, 37, 54, .18); border-top: 4px solid var(--it); animation: rise .3s var(--ease); }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 .insp-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .insp-head h4 { font-size: 1.2rem; margin-top: 4px; }
@@ -292,3 +332,11 @@ em { font-style: normal; color: var(--slate); }
 .ch-layout > *, .two-col > *, .two-equal > *, .three > *, .pg > *, .calc > *, .sim-layout > *, .ch5-grid > * { min-width: 0; }
 .layout-vertical .story, .layout-static .story { overflow-x: clip; }
 .layout-vertical .ev-tag, .layout-static .ev-tag { white-space: normal; text-align: left; }
+
+/* Edge hints for scroll regions (classes set by layout/scrollGuard.ts). */
+.can-down:not(.can-up) { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); }
+.can-up:not(.can-down) { -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to top, #000 calc(100% - 30px), transparent); }
+.can-up.can-down { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to bottom, transparent, #000 30px, #000 calc(100% - 30px), transparent); }
+
+/* Native scrolling (stacked layout, keyboard focus, anchors) also keeps clear of the fixed bars. */
+html { scroll-padding-top: calc(var(--hud-h) + 12px); scroll-padding-bottom: calc(var(--bot-h) + 12px); }

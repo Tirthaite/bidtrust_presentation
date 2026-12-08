@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag } from '../components/ui'
-import { IsoScene, Prism, Cyl, Plate, Shadow, Footprint, Flow, Pill, Note, PaperPile, PdfQuote, Workstation, P, palette, INK, type Role } from '../components/isometric'
+import { FitSvg, IsoScene, Prism, Cyl, Plate, Shadow, Footprint, Flow, Pill, Note, PaperPile, PdfQuote, Workstation, P, palette, INK, type Role } from '../components/isometric'
 import { stations } from '../data/agents'
 import { research } from '../data/research'
 import { useStore } from '../state/store'
+import { anchorOf, type TipAnchor } from '../layout/anchor'
+import { revealInView } from '../layout/reveal'
 
 const SPACING = 150
 const ORIGIN = { x: 120, y: 150 }
@@ -42,6 +44,8 @@ export function Ch02Problem() {
   const [hover, setHover] = useState<number | null>(null)
   const [openCase, setOpenCase] = useState<string | null>(null)
   const { openDrawer } = useStore()
+  const [tipPos, setTipPos] = useState<TipAnchor | null>(null)
+  const hoverStation = (i: number | null) => { setHover(i); setTipPos(i === null ? null : anchorOf(document.querySelector(`[data-cue="ch2-station-${i}"]`))) }
   const last = st(stations.length - 1)
 
   const build: Build = (tl, q) => {
@@ -87,7 +91,7 @@ export function Ch02Problem() {
             <p className="body">Supplier selection involves several departmental responsibilities. Each one is reasonable on its own. Run as handoffs, they create repeated checks, messages back and forth, and approval queues.</p>
             <ol className="ctx-list">
               {stations.map((s, i) => (
-                <li key={s.id} className={hover === i ? 'on' : ''} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
+                <li key={s.id} className={hover === i ? 'on' : ''} onMouseEnter={() => hoverStation(i)} onMouseLeave={() => hoverStation(null)}>
                   <span className="mono">{String(i + 1).padStart(2, '0')}</span>{s.name}
                 </li>
               ))}
@@ -131,10 +135,10 @@ export function Ch02Problem() {
                       role="button"
                       aria-label={`${s.name}: ${s.role}`}
                       data-cue={`ch2-station-${i}`}
-                      onMouseEnter={() => setHover(i)}
-                      onMouseLeave={() => setHover(null)}
-                      onFocus={() => setHover(i)}
-                      onBlur={() => setHover(null)}
+                      onMouseEnter={() => hoverStation(i)}
+                      onMouseLeave={() => hoverStation(null)}
+                      onFocus={() => hoverStation(i)}
+                      onBlur={() => hoverStation(null)}
                       transform="scale(0.8)"
                     >
                       <Workstation role={ROLE[s.id]} human />
@@ -172,8 +176,8 @@ export function Ch02Problem() {
                 </g>
               </g>
             </IsoScene>
-            {hover !== null && (
-              <div className="tip" style={{ left: `${(st(hover).x / VB.w) * 100}%`, top: `${((st(hover).y - 190) / VB.h) * 100}%` }} role="tooltip">
+            {hover !== null && tipPos && (
+              <div className="tip" style={{ left: tipPos?.x, top: tipPos?.y }} role="tooltip">
                 <strong>{stations[hover].name}</strong>
                 <span>{stations[hover].role}</span>
               </div>
@@ -218,8 +222,8 @@ export function Ch02Problem() {
               const open = openCase === r.id
               return (
                 <article key={r.id} className={`exhibit ${open ? 'open' : ''}`}>
-                  <button type="button" className="exhibit-hit" aria-expanded={open} onClick={() => setOpenCase(open ? null : r.id)}>
-                    <svg className="exhibit-ill" viewBox="-130 -170 260 210" aria-hidden>
+                  <button type="button" className="exhibit-hit" aria-expanded={open} onClick={(e) => { const card = e.currentTarget.closest('.exhibit'); setOpenCase(open ? null : r.id); if (!open) requestAnimationFrame(() => requestAnimationFrame(() => revealInView(card))) }}>
+                    <FitSvg className="exhibit-ill" viewBox="-130 -170 260 210" aria-hidden>
                       <defs><filter id="iso-soft"><feGaussianBlur stdDeviation="5" /></filter></defs>
                       
                       {i === 0 && (
@@ -242,7 +246,7 @@ export function Ch02Problem() {
                           ))}
                         </g>
                       )}
-                    </svg>
+                    </FitSvg>
                     <div className="exhibit-value">{r.display}</div>
                     <h4>{r.title}</h4>
                     <p className="small muted">{r.sourceTitle}</p>

@@ -6,6 +6,8 @@
 }
 
 .iso-mono { font-family: var(--f-mono); }
+/* Linear glyph metrics at every scale, so measured text extents hold at any viewport size. */
+svg text, svg tspan { text-rendering: geometricPrecision; }
 .iso-sans { font-family: var(--f-body); }
 
 /* Camera wrapper (Judge Mode transforms this element). */
@@ -128,7 +130,7 @@
 .layout-vertical .scene > .iso-camera { min-width: 760px; }
 .layout-vertical .welcome-art .iso-camera { min-width: 0; }
 @media (max-width: 1023.98px) { .layout-vertical .scene:has(> .iso-camera)::before { content: 'Swipe to explore ›'; position: sticky; left: 0; align-self: flex-start; font: 500 .7rem var(--f-mono); color: var(--slate); white-space: nowrap; margin-right: -120px; z-index: 1; } }
-.app:has(.judge-bar) .inspector { bottom: calc(var(--bot-h) + 132px); max-height: calc(100vh - var(--hud-h) - var(--bot-h) - 160px); }
+.app:has(.judge-bar) .inspector { bottom: calc(var(--bot-h) + 132px); max-height: calc(var(--avail-h) - 132px); }
 .is-offscreen, .is-offscreen * { animation-play-state: paused !important; }
 
 /* Playback speed selector */

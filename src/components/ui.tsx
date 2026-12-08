@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Info } from 'lucide-react'
 import { useStore } from '../state/store'
+import { useRevealOnOpen } from '../layout/reveal'
 import { evidenceById } from '../data'
 import { CATEGORY_LABEL, type EvidenceCategory } from '../data/types'
 
@@ -62,13 +63,15 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 /** Expandable details block. */
 export function Expand({ summary, children }: { summary: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  const body = useRef<HTMLDivElement>(null)
+  useRevealOnOpen(open, body)
   return (
     <div className={`expand ${open ? 'open' : ''}`}>
       <button type="button" className="expand-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="expand-plus" aria-hidden>{open ? '–' : '+'}</span>
         {summary}
       </button>
-      {open && <div className="expand-body">{children}</div>}
+      {open && <div className="expand-body" ref={body}>{children}</div>}
     </div>
   )
 }

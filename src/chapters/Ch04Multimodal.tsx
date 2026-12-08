@@ -3,7 +3,7 @@ import { FileText, Sheet as SheetIcon, MessageCircle, Mic, ScanLine } from 'luci
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, Expand, ModeText } from '../components/ui'
 import { JsonView } from '../components/JsonView'
-import { IsoScene, IsoDefs, Packet, Flow, Pill, Note, Scanner, VoiceDevice, TranscriptCard, Phone, PdfQuote, Spreadsheet, ModelModule, SemanticEngine, Reranker, palette, type TokenKind } from '../components/isometric'
+import { FitSvg, IsoScene, IsoDefs, Packet, Flow, Pill, Note, Scanner, VoiceDevice, TranscriptCard, Phone, PdfQuote, Spreadsheet, ModelModule, SemanticEngine, Reranker, palette, type TokenKind } from '../components/isometric'
 import { inputs, inputByKind, rerankCandidates, semanticPoints, type InputKind } from '../data/demo'
 import { models } from '../data/models'
 import { benchmarkById } from '../data/benchmarks'
@@ -151,21 +151,21 @@ function ModelSpecimens() {
         <div className="specimens">
           <article className="specimen sie">
             <header><span className="mono idx">01</span><span className="mono code">lightonocr</span><span className="owner coral">SIE</span></header>
-            <svg viewBox="-150 -40 300 200" className="spec-ill" aria-label="Scanned quotation with detected text regions">
+            <FitSvg viewBox="-150 -40 300 200" className="spec-ill" aria-label="Scanned quotation with detected text regions">
               <IsoDefs />
               <g transform="translate(0 50) scale(1.35)"><Scanner w={96} d={84} /></g>
-            </svg>
+            </FitSvg>
             <pre className="mono spec-out">{['FRLS Cu cable 4 sqmm', '100 mtr', '@ Rs 112/- per mtr', 'GST 18% extra'].map((l) => <span key={l} className="ocr-line">{l}{'\n'}</span>)}</pre>
             <p>LightOnOCR lets BidTrust process scanned quotations, photographs and documents that would otherwise need manual transcription.</p>
           </article>
 
           <article className="specimen sie">
             <header><span className="mono idx">02</span><span className="mono code">whisper-large-v3-turbo</span><span className="owner coral">SIE</span></header>
-            <svg viewBox="-150 -60 300 200" className="spec-ill" aria-label="Supplier voice recording waveform">
+            <FitSvg viewBox="-150 -60 300 200" className="spec-ill" aria-label="Supplier voice recording waveform">
               <IsoDefs />
               <g transform="translate(-40 70) scale(1.1)"><VoiceDevice /></g>
               <g transform="translate(80 70)"><TranscriptCard /></g>
-            </svg>
+            </FitSvg>
             <div className="transcript">
               <p className="tx-line"><span className="mono lang">HI/EN</span>"Namaste sir, hum 100 metre 4 sq mm FRLS cable ₹85 per metre mein de sakte hain, GST alag se."</p>
             </div>
@@ -187,10 +187,10 @@ function ModelSpecimens() {
 
           <article className="specimen local">
             <header><span className="mono idx">··</span><span className="mono code">python parser</span><span className="owner blue">BidTrust</span></header>
-            <svg viewBox="-150 -40 300 170" className="spec-ill" aria-label="Spreadsheet parsed locally">
+            <FitSvg viewBox="-150 -40 300 170" className="spec-ill" aria-label="Spreadsheet parsed locally">
               <IsoDefs />
               <g transform="translate(0 60) scale(1.4)"><Spreadsheet /></g>
-            </svg>
+            </FitSvg>
             <div className="xl">
               {['Item | Qty | Unit | Rate', '4mm FR cable LS | 100 | mtr | 125', 'GST | | | 18%'].map((r) => <div key={r} className="xl-row mono">{r}</div>)}
             </div>

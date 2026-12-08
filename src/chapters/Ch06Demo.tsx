@@ -4,11 +4,12 @@ import { Check, Copy, RotateCcw, Play, ShieldCheck } from 'lucide-react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, inr } from '../components/ui'
 import { JsonView } from '../components/JsonView'
-import { IsoScene, IsoDefs, Prism, RoundBlock, Footprint, Shadow, Flow, Pill, Note, Token, TenderBinder, PdfQuote, SuperlinkedEngine, Workstation, ComplianceGate, ApprovalConsole, P, palette, curveD, type Role } from '../components/isometric'
+import { FitSvg, IsoScene, IsoDefs, Prism, RoundBlock, Footprint, Shadow, Flow, Pill, Note, Token, TenderBinder, PdfQuote, SuperlinkedEngine, Workstation, ComplianceGate, ApprovalConsole, P, palette, curveD, type Role } from '../components/isometric'
 import { agents } from '../data/agents'
 import { buildScenarioJson, scenario, type ScenarioSupplier } from '../data/demo'
 import { useStore } from '../state/store'
 import { nav } from '../state/nav'
+import { useRevealOnOpen } from '../layout/reveal'
 
 const STAGES = [
   { n: '01', t: 'Tender & quotations', c: 'A 60-page synthetic tender and three supplier quotations enter the Superlinked intelligence layer for ingestion and extraction.' },
@@ -254,6 +255,8 @@ function ComparisonNegotiationClarification() {
   }
 
   const choice = demo.clarification
+  const pathRef = useRef<HTMLOListElement>(null)
+  useRevealOnOpen(!!choice, pathRef)
   const n = scenario.negotiation
 
   return (
@@ -263,7 +266,7 @@ function ComparisonNegotiationClarification() {
           <div className="kicker"><span className="kicker-n">03</span><span>Supplier comparison</span></div>
           <h3 className="subhead">The cheapest bid is not automatically the right one.</h3>
           <div className="pillars">
-            <svg viewBox="-50 -290 520 370" role="img" aria-label="Quotation pillars for Narmada, Konkan and Deccan">
+            <FitSvg viewBox="-50 -290 520 370" role="img" aria-label="Quotation pillars for Narmada, Konkan and Deccan">
               <IsoDefs />
               {scenario.suppliers.map((s, i) => {
                 const h = (s.quoteInr / max) * 170
@@ -281,7 +284,7 @@ function ComparisonNegotiationClarification() {
                   </g>
                 )
               })}
-            </svg>
+            </FitSvg>
           </div>
           <ul className="sup-list">
             {scenario.suppliers.map((s) => (
@@ -333,7 +336,7 @@ function ComparisonNegotiationClarification() {
               ))}
             </div>
             {choice && (
-              <ol className="match-path" aria-live="polite">
+              <ol className="match-path" aria-live="polite" ref={pathRef}>
                 <li className="mint">Supplier confirms <b>{choice}</b></li>
                 <li className="violet">Catalogue match: <b>{choice} FRLS cable</b></li>
                 <li className="blue">Technical evaluation continues against tender requirements</li>
@@ -354,6 +357,7 @@ function AuthorizationAndJson() {
   const [copied, setCopied] = useState(false)
   const receiptRef = useRef<HTMLDivElement>(null)
   const json = buildScenarioJson(demo.approved)
+  useRevealOnOpen(demo.approved, receiptRef)
 
   const approve = () => {
     setDemo({ approved: true })
@@ -393,11 +397,11 @@ function AuthorizationAndJson() {
           <div className="kicker"><span className="kicker-n">06</span><span>Human authorization</span></div>
           <h3 className="subhead">Money moves only after a person says yes.</h3>
           <div className={`auth-stage ${demo.approved ? 'approved' : ''}`}>
-            <svg viewBox="-200 -150 400 230" role="img" aria-label={demo.approved ? 'Approval gate open: simulated approval recorded' : 'Approval gate closed: awaiting human approval'}>
+            <FitSvg viewBox="-200 -150 400 230" role="img" aria-label={demo.approved ? 'Approval gate open: simulated approval recorded' : 'Approval gate closed: awaiting human approval'}>
               <IsoDefs />
               <g transform="translate(0 -20) scale(1.25)" data-cue="ch6-approval-console"><ApprovalConsole approved={demo.approved} /></g>
               <text x={0} y={60} textAnchor="middle" className="svg-label strong">{demo.approved ? 'Approved (simulated)' : 'Awaiting human approval'}</text>
-            </svg>
+            </FitSvg>
             <div className="auth-rec">
               <div className="small muted">Recommendation</div>
               <div><b>Deccan</b> · <span className="mono">{inr(13216)}</span></div>

@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { Screen, type Build } from '../components/Screen'
 import { inputByKind, type InputKind } from '../data/demo'
 import { useStore } from '../state/store'
+import { anchorOf, type TipAnchor } from '../layout/anchor'
 import {
   IsoScene, Plate, Shadow, Flow, Packet, Token, Pill, curveD, palette,
   TenderBinder, Phone, Scanner, VoiceDevice, PdfQuote, Spreadsheet,
@@ -68,6 +69,7 @@ const STATES: [number, EngineState][] = [[0, 'idle'], [0.12, 'receive'], [0.3, '
 
 export function Ch01Intro() {
   const [hover, setHover] = useState<InputKind | null>(null)
+  const [tipPos, setTipPos] = useState<TipAnchor | null>(null)
   const [eng, setEng] = useState<EngineState>('idle')
   const last = useRef<EngineState>('idle')
   const { reducedMotion } = useStore()
@@ -105,7 +107,6 @@ export function Ch01Intro() {
   }
 
   const hov = hover ? inputByKind(hover) : null
-  const hovPos = hover ? inPos(INPUTS.find((i) => i.kind === hover)!) : null
 
   return (
     <Screen hold={0.7} build={build} onProgress={onProgress} className="hero" label="Chapter 01 hero">
@@ -154,9 +155,9 @@ export function Ch01Intro() {
                       role="button"
                       aria-label={`${data.label}: ${data.hover}`}
                       data-cue={`ch1-input-${inp.kind}`}
-                      onMouseEnter={() => setHover(inp.kind)}
+                      onMouseEnter={(e) => { setHover(inp.kind); setTipPos(anchorOf(e.currentTarget)) }}
                       onMouseLeave={() => setHover(null)}
-                      onFocus={() => setHover(inp.kind)}
+                      onFocus={(e) => { setHover(inp.kind); setTipPos(anchorOf(e.currentTarget)) }}
                       onBlur={() => setHover(null)}
                     >
                       <InputObject kind={inp.kind} />
@@ -217,8 +218,8 @@ export function Ch01Intro() {
             )}
           </IsoScene>
 
-          {hov && hovPos && (
-            <div className="tip" style={{ left: `${(hovPos.x / VB.w) * 100}%`, top: `${((hovPos.y + 60) / VB.h) * 100}%` }} role="tooltip">
+          {hov && tipPos && (
+            <div className="tip" style={{ left: tipPos.x, top: tipPos.y }} role="tooltip">
               <strong>{hov.label}</strong>
               <span>{hov.hover}</span>
             </div>
