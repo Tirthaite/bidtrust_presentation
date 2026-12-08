@@ -22,12 +22,12 @@ export const chapters: ChapterInfo[] = [
   {
     id: 'ch2', slug: 'problem', number: '02', title: 'The Hidden Cost of Procurement', short: 'Problem',
     width: 1.35, bg: '#F2E6DC', engineState: 'Not yet involved',
-    notes: ['Six departmental responsibilities, often run as handoffs.', 'Waiting between steps outweighs the work itself (illustrative).', 'CAG MP Power Transmission, CAG ONGC, Deloitte 57% silos.'],
+    notes: ['Six departmental responsibilities, often run as handoffs. Evaluation cycles can exceed 30 days; documented cases took several months.', 'Waiting between steps outweighs the work itself (illustrative).', 'CAG MP Power Transmission, CAG ONGC, Deloitte 57% silos.'],
   },
   {
     id: 'ch3', slug: 'agents', number: '03', title: 'The Multi-Agent Procurement Solution', short: 'Multi-agent',
     width: 1.5, bg: '#F1F4FD', engineState: 'Shared intelligence layer',
-    notes: ['Four agents run independent evaluations concurrently.', 'Supervisor enforces dependencies and policy.', '30+ days to ~7 days is a projected target, not measured.'],
+    notes: ['Four agents run independent evaluations concurrently.', 'Supervisor enforces dependencies and policy.', 'Multiple months → approximately 1 week: BidTrust\'s projected enterprise target, not measured.'],
   },
   {
     id: 'ch4', slug: 'multimodal', number: '04', title: 'Superlinked SIE: Multimodal Intelligence', short: 'Multimodal',

@@ -143,3 +143,36 @@ export const INK = palette.ink
 export const SW_OUT = 2
 /** Inner edge stroke. */
 export const SW_IN = 1.25
+
+/* ── Anchored links between objects ────────────────────────────────── */
+
+/** World footprint of an object's base plate, its plate-top height and its render scale. */
+export interface Foot { x0: number; y0: number; x1: number; y1: number; z?: number; s?: number }
+export type PlateSide = 'ur' | 'lr' | 'll' | 'ul'
+
+/** Screen point at the middle of one edge of an object's base plate (object drawn at screen point c). */
+export function plateEdge(c: { x: number; y: number }, f: Foot, side: PlateSide) {
+  const s = f.s ?? 1
+  const xm = (f.x0 + f.x1) / 2
+  const ym = (f.y0 + f.y1) / 2
+  const [wx, wy] = side === 'ur' ? [xm, f.y0] : side === 'lr' ? [f.x1, ym] : side === 'll' ? [xm, f.y1] : [f.x0, ym]
+  const [a, b] = P(wx, wy, f.z ?? 0)
+  return { x: c.x + a * s, y: c.y + b * s }
+}
+
+/** Curve that leaves and enters along an isometric axis, so it reads as lying on the ground plane. */
+export function isoLinkD(a: { x: number; y: number }, b: { x: number; y: number }) {
+  const [dx, dy] = b.y > a.y ? [0.866, 0.5] : [0.866, -0.5]
+  const k = Math.hypot(b.x - a.x, b.y - a.y) * 0.42
+  const f = (v: number) => v.toFixed(1)
+  return `M${f(a.x)} ${f(a.y)} C${f(a.x + dx * k)} ${f(a.y + dy * k)}, ${f(b.x - dx * k)} ${f(b.y - dy * k)}, ${f(b.x)} ${f(b.y)}`
+}
+
+/**
+ * Link two objects edge to edge: leave the source from the plate side facing the target and arrive on
+ * the target's facing side. Lines are drawn beneath objects, so arrowheads land on visible plate edges.
+ */
+export function linkObjects(ca: { x: number; y: number }, fa: Foot, cb: { x: number; y: number }, fb: Foot) {
+  const down = cb.y > ca.y
+  return isoLinkD(plateEdge(ca, fa, down ? 'lr' : 'ur'), plateEdge(cb, fb, down ? 'ul' : 'll'))
+}

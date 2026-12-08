@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react'
 import { ExternalLink, RotateCcw, Lock } from 'lucide-react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, inr, signedInr } from '../components/ui'
-import { FitSvg, IsoScene, IsoDefs, Prism, RoundBlock, Plate, Cyl, Shadow, Flow, Pill, Note, Workstation, SupervisorTower, SuperlinkedEngine, ComplianceGate, ApprovalConsole, PdfQuote, Spreadsheet, Phone, VoiceDevice, P, palette, curveD, type Role } from '../components/isometric'
-import { calculate, calculatorDefaults, calculatorFields, customers, impacts, revenue, revenueNote, type CalculatorInputs } from '../data/business'
+import { FitSvg, IsoScene, IsoDefs, Prism, RoundBlock, Plate, Cyl, Shadow, Flow, Pill, Note, Workstation, SupervisorTower, SuperlinkedEngine, ComplianceGate, ApprovalConsole, PdfQuote, Spreadsheet, Phone, VoiceDevice, P, palette, linkObjects, plateEdge, isoLinkD, type Role } from '../components/isometric'
+import { calculate, calculatorDefaults, calculatorFields, customers, cycleTarget, impacts, revenue, revenueNote, type CalculatorInputs } from '../data/business'
 import { benchmarkById } from '../data/benchmarks'
 import { submissionLinks } from '../data/submission'
 import { CATEGORY_LABEL } from '../data/types'
@@ -41,8 +41,8 @@ function EvidenceAndImpact() {
       }, 0.2 + i * 0.12)
     })
     tl.from(q('.pe-item'), { opacity: 0, y: 20, stagger: 0.12, duration: 0.5 }, 0.2)
-    tl.from(q('.cmp-trad > *'), { opacity: 0, x: -20, stagger: 0.08, duration: 0.4 }, 0.8)
-    tl.from(q('.cmp-agent > *'), { opacity: 0, scale: 0.8, transformOrigin: '50% 50%', stagger: 0.08, duration: 0.4 }, 1.2)
+    tl.from(q('.cmp-trad > *'), { x: -20, stagger: 0.08, duration: 0.4 }, 0.8)
+    tl.from(q('.cmp-agent > *'), { y: -14, stagger: 0.08, duration: 0.4 }, 1.2)
     tl.from(q('.impact-list li'), { opacity: 0, x: 12, stagger: 0.06, duration: 0.3 }, 1.0)
   }
   return (
@@ -92,6 +92,8 @@ function EvidenceAndImpact() {
           </div>
           <div>
             <h3 className="subhead small-sub">What BidTrust aims to change</h3>
+            <p className="body ch7-target"><b>{cycleTarget.label}</b> for post-quotation evaluation. {cycleTarget.qualifier}</p>
+            <EvidenceTag id="cycle-target" />
             <ul className="impact-list">
               {impacts.map((t) => <li key={t}>{t}</li>)}
             </ul>
@@ -170,12 +172,11 @@ function Calculator() {
           </div>
           <div className="co-kpis">
             <div className={neg ? 'neg' : ''}><span>Saving per tender</span><b className="mono">{signedInr(r.savingPerTender)}</b></div>
-            <div className={r.cycleReductionPct !== null && r.cycleReductionPct < 0 ? 'neg' : ''}><span>Cycle-time reduction</span><b className="mono">{r.cycleReductionPct === null ? 'n/a' : `${r.cycleReductionPct.toFixed(1)}%`}</b></div>
+            <div><span>Cycle time (your assumptions)</span><b className="mono">{days.t} d → {days.a} d</b></div>
             <div className={neg ? 'neg' : ''}><span>Monthly savings</span><b className="mono">{signedInr(r.monthlySaving)}</b></div>
             <div className={neg ? 'neg' : ''}><span>Annual savings</span><b className="mono">{signedInr(r.annualSaving)}</b></div>
           </div>
           {neg && <p className="small warn">Under these assumptions the AI-assisted process costs more per tender. The result is shown as a negative saving.</p>}
-          {r.cycleReductionPct === null && <p className="small warn">Cycle-time reduction needs a traditional cycle above 0 days.</p>}
           <p className="small muted">Illustrative scenario projection based on the assumptions on the left.</p>
         </div>
       </div>
@@ -206,7 +207,7 @@ function CustomerIll({ id }: { id: string }) {
 function CustomersRevenue() {
   const build: Build = (tl, q) => {
     tl.from(q('.cust'), { opacity: 0, y: 30, stagger: 0.08, duration: 0.5 }, 0)
-    tl.from(q('.tier'), { opacity: 0, y: -40, stagger: 0.2, duration: 0.6, ease: 'back.out(1.4)' }, 0.5)
+    tl.from(q('.tier'), { y: -30, stagger: 0.2, duration: 0.6, ease: 'back.out(1.4)' }, 0.5)
     tl.from(q('.rev-item'), { opacity: 0, x: 20, stagger: 0.2, duration: 0.5 }, 0.7)
   }
   return (
@@ -251,20 +252,22 @@ function CustomersRevenue() {
 /* ── Screen D: final architecture reveal ──────────────────────────────── */
 
 const CHAIN = [
-  { id: 'inputs', label: 'Supplier inputs', x: 120, y: 330 },
-  { id: 'sie', label: 'Superlinked SIE', x: 340, y: 340 },
-  { id: 'agents', label: 'Specialized agents', x: 590, y: 250 },
-  { id: 'sup', label: 'Procurement supervisor', x: 780, y: 360 },
-  { id: 'policy', label: 'Policy validation', x: 940, y: 260 },
-  { id: 'human', label: 'Human approval', x: 1080, y: 370 },
-  { id: 'rec', label: 'Purchasing recommendation', x: 1160, y: 190 },
-]
+  { id: 'inputs', label: 'Supplier inputs', x: 130, y: 270, foot: { x0: -90, y0: -90, x1: 90, y1: 90, z: 8 }, lbl: 108 },
+  { id: 'sie', label: 'Superlinked SIE', x: 365, y: 410, foot: { x0: -110, y0: -110, x1: 110, y1: 110, z: 10, s: 0.68 }, lbl: 96 },
+  { id: 'agents', label: 'Specialized agents', x: 615, y: 250, foot: { x0: -110, y0: -110, x1: 110, y1: 110, z: 8 }, lbl: 128 },
+  { id: 'sup', label: 'Procurement supervisor', x: 815, y: 395, foot: { x0: -50, y0: -50, x1: 50, y1: 50, z: 8, s: 0.8 }, lbl: 64 },
+  { id: 'policy', label: 'Policy validation', x: 975, y: 265, foot: { x0: -64, y0: -26, x1: 64, y1: 26, z: 6, s: 0.72 }, lbl: 66 },
+  { id: 'human', label: 'Human approval', x: 1115, y: 395, foot: { x0: -58, y0: -50, x1: 58, y1: 50, z: 8, s: 0.72 }, lbl: 60 },
+  { id: 'rec', label: 'Purchasing recommendation', x: 1180, y: 175, foot: null, lbl: 56 },
+] as const
+/** Recommendation is a card, not a plate: enter at the middle of its lower edge. */
+const recEntry = (c: { x: number; y: number }) => ({ x: c.x + 5, y: c.y + 22 })
 
 function FinalReveal() {
   const build: Build = (tl, q) => {
-    tl.from(q('.fr-link'), { opacity: 0, duration: 1.2 }, 0.4)
+    tl.from(q('.fr-link'), { opacity: 0.4, duration: 1.2 }, 0.4)
     CHAIN.forEach((c, i) => {
-      tl.from(q(`.fr-${c.id}`), { opacity: 0, y: -40, duration: 0.5, ease: 'power3.out' }, 0.2 + i * 0.33)
+      tl.from(q(`.fr-${c.id}`), { y: -30, duration: 0.5, ease: 'power3.out' }, 0.2 + i * 0.33)
       tl.from(q(`.frl-${c.id}`), { opacity: 0, duration: 0.3 }, 0.4 + i * 0.33)
     })
     tl.from(q('.closing > *'), { opacity: 0, y: 20, stagger: 0.12, duration: 0.5 }, 2.6)
@@ -274,11 +277,12 @@ function FinalReveal() {
     <Screen hold={0.6} build={build} className="ch7d" label="Chapter 07 final architecture and submission">
       <div className="ch-layout final">
         <div className="scene final-scene">
-          <IsoScene w={1260} h={520} gridOrigin={[640, 300]} camera="ch7" label="The complete BidTrust ecosystem: supplier inputs, Superlinked SIE, specialized agents, procurement supervisor, policy validation, human approval and purchasing recommendation">
+          <IsoScene w={1280} h={540} gridOrigin={[640, 300]} camera="ch7" label="The complete BidTrust ecosystem: supplier inputs, Superlinked SIE, specialized agents, procurement supervisor, policy validation, human approval and purchasing recommendation">
             <g className="fr-link">
               {CHAIN.slice(0, -1).map((c, i) => {
                 const n = CHAIN[i + 1]
-                return <Flow key={c.id} d={curveD({ x: c.x + 50, y: c.y + 10 }, { x: n.x - 50, y: n.y + 10 }, 0.5)} state={i === 0 ? 'active' : i < 4 ? 'active' : 'done'} color={i < 2 ? palette.coral : palette.blue} />
+                const d = n.foot ? linkObjects(c, c.foot!, n, n.foot) : isoLinkD(plateEdge(c, c.foot!, 'ur'), recEntry(n))
+                return <Flow key={c.id} d={d} state={i < 4 ? 'active' : 'done'} color={i < 2 ? palette.coral : palette.blue} />
               })}
             </g>
             {CHAIN.map((c) => (
@@ -292,7 +296,7 @@ function FinalReveal() {
                   {c.id === 'human' && <g transform="scale(0.72)"><ApprovalConsole approved /></g>}
                   {c.id === 'rec' && <Note x={-70} y={-50} w={150} title="recommendation" tone="mint" hl={0} lines={['evidence-backed', 'human-approved']} />}
                 </g>
-                <g className={`frl-${c.id}`}><Pill x={0} y={c.id === 'rec' ? 56 : c.id === 'sie' ? 108 : 96} text={c.label} tone={c.id === 'sie' ? 'coral' : 'paper'} size={10.5} bold /></g>
+                <g className={`frl-${c.id}`}><Pill x={0} y={c.lbl} text={c.label} tone={c.id === 'sie' ? 'coral' : 'paper'} size={10.5} bold /></g>
               </g>
             ))}
           </IsoScene>

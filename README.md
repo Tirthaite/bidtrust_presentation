@@ -51,6 +51,8 @@ The desktop stage is exactly one viewport tall and its padding is the measured s
 
 Check layout after changes: `npm run build`, then `node scripts/visual/layout-audit.mjs` (set `PW_CORE` and `CHROME` if Playwright is not at the default path). It prints findings and exits non-zero if there are any; zero findings means nothing is hidden, clipped or covered at any tested size.
 
+Check animation visibility after changes: `node scripts/visual/visibility-audit.mjs` (add `--url https://...` to audit a deployment). It checks every illustrated component at several timeline positions, after reverse scrolling, on direct chapter links and in Judge Mode (spotlight, pause, speed change, exit), and exits non-zero if anything is faded, greyed or left in a stale state. Illustrated components animate with motion only. See the rule on `Screen` in `src/components/Screen.tsx`.
+
 ## Isometric illustration system
 
 `src/components/isometric/` holds every illustration. One world-to-screen projection (`geometry.ts`, 30° axes, light from the upper left) is shared by:

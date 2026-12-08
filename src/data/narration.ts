@@ -60,7 +60,7 @@ export const narration: Segment[] = [
       'Choosing a supplier crosses several departments: validation, eligibility, technical and financial evaluation, negotiation and management approval.',
       'Each step is reasonable on its own.',
       'Run as handoffs, the quotation waits in a queue at every desk, and the same details are checked again.',
-      'In this illustrative timeline, waiting takes far longer than the work itself.',
+      'In this illustrative timeline the cycle runs past thirty days, and waiting takes far longer than the work itself.',
       'Public evidence shows the cost. In one exceptional case documented by India’s auditor, evaluating two proposals took about twelve months.',
       'Another audit linked twenty-one point five six crore rupees of avoidable expenditure to delayed procurement.',
       'And fifty-seven percent of surveyed procurement leaders reportedly see siloed working as a barrier to value.',
@@ -95,8 +95,8 @@ export const narration: Segment[] = [
   {
     id: '03-target', chapter: 2, screen: 'ch3b', scroll: [0, 1],
     sentences: [
-      'Our projected target is to shorten post-quotation evaluation from more than thirty days to about seven.',
-      'That is a projection for enterprises, not a measured result, and the simulator here is a conceptual illustration.',
+      'Our business proposition is to shorten post-quotation evaluation from multiple months to approximately one week.',
+      'That one-week figure is BidTrust’s projected enterprise target, not a measured production outcome, and the simulator here is a conceptual illustration.',
     ],
     cues: [{ s: 0, focus: null, cursor: null }],
   },

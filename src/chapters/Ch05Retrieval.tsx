@@ -98,9 +98,8 @@ export function Ch05Retrieval() {
   }
 
   const build: Build = (tl, q) => {
-    tl.from(q('.ch5-copy > *'), { opacity: 0, y: 14, stagger: 0.08, duration: 0.4 }, 0)
     stackLayers.forEach((l, i) => {
-      tl.from(q(`.slab-${l.id}`), { opacity: 0, y: -40 - i * 6, duration: 0.5, ease: 'power3.out' }, 0.2 + i * 0.12)
+      tl.from(q(`.slab-${l.id}`), { y: -(N - i) * 7, duration: 0.6, ease: 'power3.out' }, 0.2 + i * 0.12)
     })
     tl.from(q('.sie-spine > g'), { opacity: 0, x: -10, stagger: 0.06, duration: 0.3 }, 1.0)
     tl.from(q('.slab-lbl'), { opacity: 0, x: -10, stagger: 0.06, duration: 0.3 }, 1.0)
@@ -122,7 +121,7 @@ export function Ch05Retrieval() {
 
   return (
     <>
-      <Screen hold={0.9} build={build} onProgress={onProgress} className="ch5a" label="Chapter 05 technical stack">
+      <Screen hold={0.9} build={build} reveal=".ch5-copy > *" onProgress={onProgress} className="ch5a" label="Chapter 05 technical stack">
         <div className="ch-layout ch5-grid">
           <div className="ch-copy ch5-copy">
             <ChapterHead n="05" kicker="Superlinked SIE: retrieval, reasoning and trust" title={<>Intelligence that retrieves, <em>reasons and verifies.</em></>} />

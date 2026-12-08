@@ -180,7 +180,7 @@ await Promise.all(VPS.map(async ([W, H]) => {
       await page.waitForTimeout(4300) // vertical layout plays timelines on enter
     }
   }
-  const record = async (cls, state, extra) => {
+  const record = async (cls, state) => {
     const v = await page.evaluate(probe, { stateIsStart: state === 'rest-p0', only: cls })
     for (const x of v) report.push({ vp: `${W}x${H}`, layout: layout.replace('layout-', ''), screen: cls, state, ...x })
     if (SHOTS && (v.length || process.argv.includes('--allshots')) && shotN < 400) { shotN++; await page.screenshot({ path: join(SHOTS, `${W}x${H}-${cls}-${state}.jpg`), type: 'jpeg', quality: 62 }) }

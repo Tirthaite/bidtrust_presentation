@@ -84,7 +84,7 @@ export function Ch01Intro() {
   const build: Build = (tl, q) => {
     tl.from(q('.hero-step'), { opacity: 0.3, stagger: 0.9, duration: 0.4 }, 0.3)
     tl.from(q('.h-input'), { y: -14, stagger: 0.07, duration: 0.5, ease: 'power2.out' }, 0)
-    tl.from(q('.h-inflow'), { opacity: 0.3, stagger: 0.06, duration: 0.4 }, 0.3)
+    tl.from(q('.h-inflow'), { opacity: 0.45, stagger: 0.06, duration: 0.4 }, 0.3)
     INPUTS.forEach((inp, i) => {
       const tok = q(`.tok-in-${inp.kind}`)
       tl.fromTo(tok, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.5 + i * 0.1)
@@ -92,16 +92,16 @@ export function Ch01Intro() {
         .to(tok, { opacity: 0, duration: 0.12 }, 1.45 + i * 0.1)
     })
     tl.from(q('.h-engine-glow'), { opacity: 0, duration: 0.6 }, 1.2)
-    tl.from(q('.h-outflow'), { opacity: 0.3, stagger: 0.08, duration: 0.4 }, 2.0)
+    tl.from(q('.h-outflow'), { opacity: 0.45, stagger: 0.08, duration: 0.4 }, 2.0)
     AGENTS.forEach((a, i) => {
       const tok = q(`.tok-out-${a.id}`)
       tl.fromTo(tok, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 2.1 + i * 0.1)
         .fromTo(tok, { motionPath: { path: outPath(a), end: 0 } }, { motionPath: { path: outPath(a), start: 0, end: 1 }, duration: 0.8, ease: 'power1.inOut' }, 2.1 + i * 0.1)
         .to(tok, { opacity: 0, duration: 0.1 }, 2.9 + i * 0.1)
-      tl.from(q(`.h-agent-${a.id}`), { filter: 'saturate(0.15) brightness(1.04)', duration: 0.4 }, 2.8 + i * 0.1)
+      tl.from(q(`.h-agent-${a.id}`), { y: -10, duration: 0.45, ease: 'power2.out' }, 2.8 + i * 0.1)
     })
-    tl.from(q('.h-recflow'), { opacity: 0.25, duration: 0.4 }, 3.3)
-    tl.from(q('.h-approve'), { y: 20, filter: 'saturate(0.2)', duration: 0.7, ease: 'power3.out' }, 3.4)
+    tl.from(q('.h-recflow'), { opacity: 0.45, duration: 0.4 }, 3.3)
+    tl.from(q('.h-approve'), { y: 20, duration: 0.7, ease: 'power3.out' }, 3.4)
     tl.from(q('.h-approve-pill'), { opacity: 0, y: 8, duration: 0.4 }, 3.8)
     tl.to({}, { duration: 0.6 })
   }

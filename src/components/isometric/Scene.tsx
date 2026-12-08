@@ -57,7 +57,7 @@ export function IsoScene({ w, h, label, children, grid = true, gridOrigin, class
       <svg ref={ref} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img" aria-label={label} className="iso-svg">
         <IsoDefs />
         {grid && <GroundGrid x={vb.x} y={vb.y} w={vb.w} h={vb.h} origin={gridOrigin ?? [w / 2, h / 2]} />}
-        <g ref={content}>{children}</g>
+        <g ref={content} className="scene-root">{children}</g>
       </svg>
     </div>
   )

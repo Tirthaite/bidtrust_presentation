@@ -49,8 +49,7 @@ export function Ch02Problem() {
   const last = st(stations.length - 1)
 
   const build: Build = (tl, q) => {
-    tl.from(q('.ctx-list li'), { opacity: 0, x: -14, stagger: 0.08, duration: 0.4 }, 0)
-    tl.from(q('.station'), { opacity: 0, y: 30, stagger: 0.1, duration: 0.5 }, 0)
+    tl.from(q('.station-g'), { y: 24, stagger: 0.1, duration: 0.5 }, 0)
     const doc = q('.quote-doc')
     const start = st(0)
     tl.fromTo(doc, { x: start.x - last.x - 40, y: start.y - last.y - 20, opacity: 0 }, { x: start.x - last.x, y: start.y - last.y, opacity: 1, duration: 0.4 }, 0.6)
@@ -84,7 +83,7 @@ export function Ch02Problem() {
 
   return (
     <>
-      <Screen hold={0.6} build={build} className="ch2a" label="Chapter 02 assembly line">
+      <Screen hold={0.6} build={build} reveal=".ch-copy > *" className="ch2a" label="Chapter 02 assembly line">
         <div className="ch-layout two-col">
           <div className="ch-copy">
             <ChapterHead n="02" kicker="The hidden cost of procurement" title={<>The bottleneck isn't just the work. <em>It's the wait between the work.</em></>} />
@@ -187,7 +186,7 @@ export function Ch02Problem() {
 
         <div className="timeline-strip">
           <div className="tl-head">
-            <span className="mono small">Illustrative timeline</span>
+            <span className="mono small">Illustrative timeline · cycles can exceed 30 days</span>
             <span className="day-big"><span className="day-count mono">{TOTAL_DAYS}</span> days</span>
           </div>
           <div className="tl-bar" aria-label={`Illustrative: ${WORK_DAYS} days of work and ${TOTAL_DAYS - WORK_DAYS} days of waiting`}>
@@ -206,6 +205,7 @@ export function Ch02Problem() {
             <span><i className="sw work" /> Evaluation work <b>{WORK_DAYS} days</b></span>
             <span><i className="sw wait" /> Waiting between handoffs <b>{TOTAL_DAYS - WORK_DAYS} days</b></span>
             <EvidenceTag id="illustrative-timeline" label="Illustrative, not measured" />
+            <span className="small muted">Documented cases have taken several months (see the CAG findings below).</span>
           </div>
         </div>
       </Screen>

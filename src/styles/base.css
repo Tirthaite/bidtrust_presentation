@@ -146,9 +146,6 @@ em { font-style: normal; color: var(--slate); }
 .svg-label.on-dark { fill: #fff; }
 .svg-label.wait { font-family: var(--f-mono); font-size: 11px; fill: #9A7420; font-weight: 500; }
 .iso-face-label { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.12em; fill: #fff; font-weight: 500; }
-.hot { cursor: pointer; transition: filter .2s var(--ease); outline: none; }
-.hot:hover, .hot.is-hover, .hot:focus-visible { filter: drop-shadow(0 6px 14px rgba(32, 37, 54, .18)); }
-.sat { filter: saturate(1); }
 .chip { opacity: 0; }
 
 .wave-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: wave 1.2s ease-in-out infinite alternate; }

@@ -201,12 +201,14 @@ export interface StationProps extends GAttrs {
 }
 
 /** A complete workstation: base plate, desk, monitor and role props. */
-export function Workstation({ role, human = false, status = 'idle', ...rest }: StationProps) {
+export function Workstation({ role, human = false, status: statusProp, ...rest }: StationProps) {
+  // Human department desks are the scene, not dormant agents: no idle styling.
+  const status = statusProp ?? (human ? undefined : 'idle')
   const t = human ? 'sand' : ROLE_TONE[role]
   const deskTone = human ? '#E9DCCB' : mix(t, '#fff', 0.15)
   const running = status === 'running'
   return (
-    <g {...rest} className={`station station-${role} st-${status} ${rest.className ?? ''}`}>
+    <g {...rest} className={`station station-${role} ${status ? `st-${status}` : 'st-human'} ${rest.className ?? ''}`}>
       <Shadow x={-56} y={-56} w={112} d={112} spread={6} round />
       <Plate x={-56} y={-56} w={112} d={112} h={8} r={18} t={human ? 'cream' : mix(t, '#fff', 0.55)} />
       {/* desk */}
