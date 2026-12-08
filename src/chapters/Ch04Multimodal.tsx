@@ -3,7 +3,7 @@ import { FileText, Sheet as SheetIcon, MessageCircle, Mic, ScanLine } from 'luci
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, Expand, ModeText } from '../components/ui'
 import { JsonView } from '../components/JsonView'
-import { Box, ChatObj, IsoDefs, Packet, PdfObj, Receipt, ScanObj, Shadow, SpreadsheetObj, WaveObj, palette, topPlane, Cylinder } from '../iso/iso'
+import { IsoScene, IsoDefs, Packet, Flow, Pill, Note, Scanner, VoiceDevice, TranscriptCard, Phone, PdfQuote, Spreadsheet, ModelModule, SemanticEngine, Reranker, palette, type TokenKind } from '../components/isometric'
 import { inputs, inputByKind, rerankCandidates, semanticPoints, type InputKind } from '../data/demo'
 import { models } from '../data/models'
 import { benchmarkById } from '../data/benchmarks'
@@ -11,49 +11,43 @@ import { useStore } from '../state/store'
 
 /* ── Screen A: exploded multimodal architecture ───────────────────────── */
 
-type Lane = { kind: InputKind; y: number; obj: ReactNode; module: { x: number; y: number; label: string; code: string; tone: string; owner: 'sie' | 'local' } | null; color: string }
+type Lane = { kind: InputKind; y: number; obj: ReactNode; token: TokenKind; module: { x: number; y: number; kind: string; title: string; sub: string; tone: string; owner: 'sie' | 'local' } | null; color: string }
 
 const LANES: Lane[] = [
-  { kind: 'scan', y: 110, obj: <ScanObj />, module: { x: 360, y: 110, label: 'Model 01', code: 'lightonocr', tone: 'coral', owner: 'sie' }, color: palette.coral },
-  { kind: 'voice', y: 230, obj: <WaveObj animated />, module: { x: 360, y: 230, label: 'Model 02', code: 'whisper-large-v3-turbo', tone: 'coral', owner: 'sie' }, color: palette.coral },
-  { kind: 'whatsapp', y: 350, obj: <ChatObj />, module: null, color: palette.coral },
-  { kind: 'pdf', y: 470, obj: <PdfObj />, module: { x: 360, y: 470, label: 'Text layer', code: 'pdf-text', tone: 'neutral', owner: 'local' }, color: palette.coral },
-  { kind: 'excel', y: 590, obj: <SpreadsheetObj />, module: { x: 360, y: 590, label: 'Local parser', code: 'python · openpyxl/pandas', tone: 'blue', owner: 'local' }, color: palette.blue },
+  { kind: 'scan', y: 112, obj: <Scanner w={84} d={70} />, token: 'text', module: { x: 380, y: 112, kind: 'ocr', title: 'LightOnOCR', sub: 'SIE · model 01', tone: 'coral', owner: 'sie' }, color: palette.coral },
+  { kind: 'voice', y: 232, obj: <VoiceDevice w={80} d={56} />, token: 'audio', module: { x: 380, y: 232, kind: 'whisper', title: 'Whisper', sub: 'SIE · model 02', tone: 'violet', owner: 'sie' }, color: palette.coral },
+  { kind: 'whatsapp', y: 352, obj: <Phone w={40} d={72} />, token: 'text', module: null, color: palette.coral },
+  { kind: 'pdf', y: 472, obj: <PdfQuote w={54} d={70} />, token: 'doc', module: { x: 380, y: 472, kind: 'pdf', title: 'PDF text', sub: 'text layer', tone: 'neutral', owner: 'local' }, color: palette.coral },
+  { kind: 'excel', y: 592, obj: <Spreadsheet w={64} d={60} />, token: 'record', module: { x: 380, y: 592, kind: 'parser', title: 'Local parser', sub: 'BidTrust · Python', tone: 'blue', owner: 'local' }, color: palette.blue },
 ]
-const QWEN = { x: 620, y: 300 }
-const BGE = { x: 830, y: 390 }
-const RR = { x: 990, y: 470 }
-const OUT = { x: 1120, y: 545 }
+const QWEN = { x: 650, y: 300 }
+const BGE = { x: 850, y: 410 }
+const RR = { x: 1010, y: 300 }
+const OUT = { x: 1080, y: 520 }
+const MOD_W = 64
 
 const lanePath = (l: Lane) => {
-  const sx = 150
-  if (l.kind === 'excel') return `M ${sx} ${l.y} L ${l.module!.x} ${l.y} C ${l.module!.x + 200} ${l.y}, ${BGE.x - 160} ${BGE.y + 40}, ${BGE.x - 50} ${BGE.y}`
-  const mid = l.module ? `L ${l.module.x} ${l.y}` : ''
-  return `M ${sx} ${l.y} ${mid} C ${QWEN.x - 140} ${l.y}, ${QWEN.x - 140} ${QWEN.y}, ${QWEN.x - 60} ${QWEN.y}`
+  const sx = 140
+  if (l.kind === 'excel') return `M ${sx} ${l.y} L ${l.module!.x - MOD_W} ${l.y} M ${l.module!.x + MOD_W} ${l.y} C ${l.module!.x + 220} ${l.y}, ${BGE.x - 180} ${BGE.y + 40}, ${BGE.x - 72} ${BGE.y + 6}`
+  const pre = l.module ? `M ${sx} ${l.y} L ${l.module.x - MOD_W} ${l.y} M ${l.module.x + MOD_W} ${l.y}` : `M ${sx} ${l.y}`
+  return `${pre} C ${QWEN.x - 150} ${l.y}, ${QWEN.x - 160} ${QWEN.y + 20}, ${QWEN.x - 74} ${QWEN.y + 20}`
 }
-
-function Module({ tone, w = 70, h = 34 }: { tone: string; w?: number; h?: number }) {
-  return (
-    <g>
-      <Shadow x={-w / 2} y={-w / 2} w={w} d={w} spread={5} />
-      <Box x={-w / 2} y={-w / 2} w={w} d={w} h={h} t={tone} />
-      <Box x={-w / 4} y={-w / 4} w={w / 2} d={w / 2} h={8} z={h} t={tone} topFill="#ffffff" />
-    </g>
-  )
-}
+/** Continuous path for packets (no gaps across modules). */
+const packetPath = (l: Lane) => lanePath(l).replace(/ M /g, ' L ')
 
 export function Ch04Multimodal() {
   const { reducedMotion } = useStore()
   const build: Build = (tl, q) => {
     tl.from(q('.ch4-copy > *'), { opacity: 0, y: 14, stagger: 0.08, duration: 0.4 }, 0)
     tl.from(q('.mm-input'), { opacity: 0, x: -40, stagger: 0.12, duration: 0.5 }, 0.2)
-    tl.from(q('.mm-lane'), { strokeDashoffset: 900, stagger: 0.15, duration: 1.2, ease: 'none' }, 0.6)
-    tl.from(q('.mm-mod'), { opacity: 0.25, filter: 'saturate(0)', y: 14, stagger: 0.15, duration: 0.5 }, 1.0)
-    tl.from(q('.mm-qwen'), { opacity: 0.25, filter: 'saturate(0)', scale: 0.9, transformOrigin: '50% 50%', duration: 0.6 }, 1.9)
-    tl.from(q('.mm-sem'), { strokeDashoffset: 400, duration: 0.6, ease: 'none' }, 2.3)
-    tl.from(q('.mm-bge'), { opacity: 0.25, filter: 'saturate(0)', duration: 0.5 }, 2.6)
-    tl.from(q('.mm-rr'), { opacity: 0.25, filter: 'saturate(0)', duration: 0.5 }, 2.9)
-    tl.from(q('.mm-out'), { opacity: 0, y: 30, duration: 0.6, ease: 'back.out(1.6)' }, 3.2)
+    tl.from(q('.mm-lane'), { opacity: 0.2, stagger: 0.15, duration: 0.8 }, 0.6)
+    tl.from(q('.mm-mod'), { opacity: 0.5, y: 14, stagger: 0.15, duration: 0.5 }, 1.0)
+    tl.from(q('.mm-qwen'), { opacity: 0.5, y: 16, duration: 0.6 }, 1.9)
+    tl.from(q('.mm-sem'), { opacity: 0.2, duration: 0.6 }, 2.3)
+    tl.from(q('.mm-clar'), { opacity: 0, y: 8, duration: 0.4 }, 2.4)
+    tl.from(q('.mm-bge'), { opacity: 0.5, y: 12, duration: 0.5 }, 2.6)
+    tl.from(q('.mm-rr'), { opacity: 0.5, y: 12, duration: 0.5 }, 2.9)
+    tl.from(q('.mm-out'), { opacity: 0, y: 20, duration: 0.6, ease: 'power3.out' }, 3.2)
     tl.from(q('.mm-tag'), { opacity: 0, stagger: 0.05, duration: 0.3 }, 1.2)
     tl.to({}, { duration: 0.5 })
   }
@@ -77,55 +71,52 @@ export function Ch04Multimodal() {
             </div>
           </div>
           <div className="scene">
-            <svg viewBox="0 0 1220 680" role="img" aria-label="Five input formats follow separate processing paths through LightOnOCR, Whisper, a PDF text layer and a local spreadsheet parser, converging in Qwen extraction, BGE-M3 matching and Qwen3 Reranker to produce a structured quotation">
-              <IsoDefs id="m" />
+            <IsoScene w={1220} h={680} gridOrigin={[QWEN.x, QWEN.y]} camera="ch4" label="Five input formats follow separate processing paths through LightOnOCR, Whisper, a PDF text layer and a local spreadsheet parser, converging in Qwen extraction, BGE-M3 matching and Qwen3 Reranker to produce a structured quotation">
               {LANES.map((l) => (
-                <path key={l.kind} className="mm-lane" d={lanePath(l)} fill="none" stroke={l.color} strokeOpacity={0.55} strokeWidth={2} strokeDasharray="900" strokeDashoffset={0} />
+                <g key={l.kind} className="mm-lane"><Flow d={lanePath(l)} state={l.module?.owner === 'local' ? 'idle' : 'active'} color={l.color} /></g>
               ))}
-              <path className="mm-sem" d={`M ${QWEN.x + 60} ${QWEN.y} C ${QWEN.x + 140} ${QWEN.y}, ${BGE.x - 120} ${BGE.y}, ${BGE.x - 50} ${BGE.y} M ${BGE.x + 50} ${BGE.y} L ${RR.x - 50} ${RR.y - 10} M ${RR.x + 50} ${RR.y} L ${OUT.x - 20} ${OUT.y - 20}`} fill="none" stroke={palette.violet} strokeWidth={2.5} strokeDasharray="400" strokeDashoffset={0} />
+              <g className="mm-sem">
+                <Flow d={`M ${QWEN.x + 70} ${QWEN.y + 30} C ${QWEN.x + 150} ${QWEN.y + 40}, ${BGE.x - 140} ${BGE.y}, ${BGE.x - 72} ${BGE.y}`} state="active" color={palette.violet} />
+                <Flow d={`M ${BGE.x + 70} ${BGE.y - 20} C ${BGE.x + 110} ${BGE.y - 60}, ${RR.x - 120} ${RR.y + 40}, ${RR.x - 84} ${RR.y + 20}`} state="active" color={palette.violet} />
+                <Flow d={`M ${RR.x + 40} ${RR.y + 76} C ${RR.x + 50} ${RR.y + 140}, ${OUT.x} ${OUT.y - 80}, ${OUT.x} ${OUT.y - 30}`} state="done" />
+                <Flow d={`M ${QWEN.x} ${QWEN.y - 74} C ${QWEN.x} ${QWEN.y - 130}, ${QWEN.x + 80} ${QWEN.y - 150}, ${QWEN.x + 130} ${QWEN.y - 150}`} state="conditional" />
+              </g>
 
               {LANES.map((l) => (
-                <g key={l.kind}>
-                  <g transform={`translate(80 ${l.y - 30})`} className="mm-input">
-                    {l.obj}
-                    <text x={0} y={-14} textAnchor="middle" className="svg-label small">{inputByKind(l.kind).label}</text>
-                  </g>
+                <g key={l.kind} data-focus={`ch4-lane-${l.kind}`}>
+                  <g transform={`translate(84 ${l.y - 10})`}><g className="mm-input">
+                    <g transform="scale(0.9)">{l.obj}</g>
+                    <Pill x={-6} y={-66} text={inputByKind(l.kind).label} tone="paper" size={10} />
+                  </g></g>
                   {l.module && (
-                    <g transform={`translate(${l.module.x} ${l.module.y - 10})`} className="mm-mod sat">
-                      <Module tone={l.module.tone} />
-                      <text x={0} y={52} textAnchor="middle" className="svg-label tiny mono">{l.module.code}</text>
-                      <g className="mm-tag">
-                        <rect x={-42} y={-80} width={84} height={18} rx={9} fill={l.module.owner === 'sie' ? palette.coral : '#fff'} stroke={l.module.owner === 'sie' ? 'none' : palette.blue} />
-                        <text x={0} y={-67} textAnchor="middle" className={`svg-label tiny ${l.module.owner === 'sie' ? 'on-dark' : ''}`}>{l.module.owner === 'sie' ? l.module.label + ' · SIE' : l.module.label}</text>
-                      </g>
-                    </g>
+                    <g transform={`translate(${l.module.x} ${l.module.y + 10})`}><g className="mm-mod">
+                      <ModelModule kind={l.module.kind} title={l.module.title} t={l.module.tone} size={74} h={28} />
+                      <g className="mm-tag"><Pill x={0} y={-66} text={l.module.owner === 'sie' ? 'Superlinked SIE' : 'BidTrust local'} tone={l.module.owner === 'sie' ? 'coral' : 'blue'} size={9.5} /></g>
+                    </g></g>
                   )}
                 </g>
               ))}
 
-              <g transform={`translate(${QWEN.x} ${QWEN.y})`} className="mm-qwen sat">
-                <ellipse cx={0} cy={-30} rx={110} ry={50} fill={palette.coral} opacity={0.1} filter="url(#soft)" />
-                <Module tone="coral" w={110} h={46} />
-                <text x={0} y={70} textAnchor="middle" className="svg-label strong">Structured extraction</text>
-                <text x={0} y={88} textAnchor="middle" className="svg-label tiny mono">Model 03 · qwen · SIE</text>
-              </g>
-              <g transform={`translate(${BGE.x} ${BGE.y})`} className="mm-bge sat">
-                <Module tone="violet" w={80} h={30} />
-                <g transform={topPlane(-40, -40, 30)}>{Array.from({ length: 9 }, (_, i) => <circle key={i} cx={14 + (i % 3) * 26} cy={14 + Math.floor(i / 3) * 26} r={4} fill={palette.ink} opacity={0.35} />)}</g>
-                <text x={0} y={58} textAnchor="middle" className="svg-label tiny mono">Model 04 · bge-m3 · SIE</text>
-              </g>
-              <g transform={`translate(${RR.x} ${RR.y})`} className="mm-rr sat">
-                <Module tone="violet" w={70} h={30} />
-                {[0, 1, 2].map((i) => <Box key={i} x={-20} y={-24 + i * 16} z={38} w={40 - i * 10} d={10} h={4} t="violet" />)}
-                <text x={0} y={56} textAnchor="middle" className="svg-label tiny mono">Model 05 · qwen3-reranker · SIE</text>
-              </g>
-              <g transform={`translate(${OUT.x} ${OUT.y})`} className="mm-out">
-                <Shadow w={50} d={78} spread={5} />
-                <Receipt t="mint" />
-                <text x={10} y={84} textAnchor="middle" className="svg-label strong">Structured quotation</text>
-              </g>
-              {!reducedMotion && LANES.map((l, i) => <Packet key={l.kind} path={lanePath(l)} color={l.color} dur={3.2} delay={i * 0.6} r={3.5} />)}
-            </svg>
+              <g transform={`translate(${QWEN.x} ${QWEN.y + 30})`} data-focus="ch4-qwen"><g className="mm-qwen">
+                <ellipse cx={0} cy={-30} rx={120} ry={60} fill="url(#iso-glow)" />
+                <ModelModule kind="qwen" title="Qwen" sub="structured extraction" t="coral" size={120} h={50} active />
+                <g className="mm-tag"><Pill x={0} y={-124} text="model 03 · Superlinked SIE" tone="coral" size={10} /></g>
+              </g></g>
+              <g className="mm-clar"><Pill x={QWEN.x + 210} y={QWEN.y - 150} text="missing size → RFI clarification" tone="amber" dot size={10} /></g>
+
+              <g transform={`translate(${BGE.x} ${BGE.y})`} data-focus="ch4-bge"><g className="mm-bge">
+                <SemanticEngine size={100} />
+                <Pill x={0} y={92} text="bge-m3 · semantic match" tone="violet" size={10} />
+              </g></g>
+              <g transform={`translate(${RR.x} ${RR.y})`} data-focus="ch4-rerank"><g className="mm-rr">
+                <g transform="scale(0.72)"><Reranker items={rerankCandidates.map((c) => ({ id: c.id, label: c.label }))} order={[...rerankCandidates].sort((a, b) => a.after - b.after).map((c) => c.id)} /></g>
+                <Pill x={0} y={-96} text="qwen3-reranker" tone="violet" size={10} />
+              </g></g>
+              <g transform={`translate(${OUT.x - 110} ${OUT.y - 20})`} data-focus="ch4-out"><g className="mm-out">
+                <Note x={0} y={0} w={220} title="structured quotation" tone="mint" hl={1} lines={Object.entries(inputByKind('pdf').extracted).slice(0, 5).map(([k, v]) => `${k}: ${String(v)}`.slice(0, 28))} />
+              </g></g>
+              {!reducedMotion && <g className="ambient">{LANES.map((l, i) => <Packet key={l.kind} path={packetPath(l)} kind={l.token} dur={3.4} delay={i * 0.6} scale={0.85} />)}</g>}
+            </IsoScene>
           </div>
         </div>
       </Screen>
@@ -161,15 +152,8 @@ function ModelSpecimens() {
           <article className="specimen sie">
             <header><span className="mono idx">01</span><span className="mono code">lightonocr</span><span className="owner coral">SIE</span></header>
             <svg viewBox="-150 -40 300 200" className="spec-ill" aria-label="Scanned quotation with detected text regions">
-              <IsoDefs id="o" />
-              <g transform="translate(-10 0)">
-                <Box x={-10} y={0} w={110} d={140} h={3} t="sand" />
-                <g transform={topPlane(-10, 0, 3)}>
-                  {[10, 32, 50, 68, 86].map((y, i) => <rect key={i} x={10} y={y} width={i === 0 ? 50 : 86 - (i % 2) * 20} height={5} fill="#202536" opacity={0.25} />)}
-                  {[6, 28, 46, 64, 82].map((y, i) => <rect key={'b' + i} className="ocr-box" x={6} y={y} width={i === 0 ? 58 : 94 - (i % 2) * 20} height={13} fill="none" stroke={palette.coral} strokeWidth={1.5} strokeDasharray="3 2" />)}
-                  <circle cx={80} cy={118} r={12} fill="none" stroke={palette.coral} opacity={0.6} strokeWidth={2} />
-                </g>
-              </g>
+              <IsoDefs />
+              <g transform="translate(0 50) scale(1.35)"><Scanner w={96} d={84} /></g>
             </svg>
             <pre className="mono spec-out">{['FRLS Cu cable 4 sqmm', '100 mtr', '@ Rs 112/- per mtr', 'GST 18% extra'].map((l) => <span key={l} className="ocr-line">{l}{'\n'}</span>)}</pre>
             <p>LightOnOCR lets BidTrust process scanned quotations, photographs and documents that would otherwise need manual transcription.</p>
@@ -178,9 +162,9 @@ function ModelSpecimens() {
           <article className="specimen sie">
             <header><span className="mono idx">02</span><span className="mono code">whisper-large-v3-turbo</span><span className="owner coral">SIE</span></header>
             <svg viewBox="-150 -60 300 200" className="spec-ill" aria-label="Supplier voice recording waveform">
-              <IsoDefs id="w" />
-              <g transform="translate(-40 20)"><WaveObj animated /></g>
-              <g transform="translate(70 10)"><Cylinder r={14} h={40} t="coral" rings={2} /></g>
+              <IsoDefs />
+              <g transform="translate(-40 70) scale(1.1)"><VoiceDevice /></g>
+              <g transform="translate(80 70)"><TranscriptCard /></g>
             </svg>
             <div className="transcript">
               <p className="tx-line"><span className="mono lang">HI/EN</span>"Namaste sir, hum 100 metre 4 sq mm FRLS cable ₹85 per metre mein de sakte hain, GST alag se."</p>
@@ -204,8 +188,8 @@ function ModelSpecimens() {
           <article className="specimen local">
             <header><span className="mono idx">··</span><span className="mono code">python parser</span><span className="owner blue">BidTrust</span></header>
             <svg viewBox="-150 -40 300 170" className="spec-ill" aria-label="Spreadsheet parsed locally">
-              <IsoDefs id="x" />
-              <g transform="translate(-20 0) scale(1.4)"><SpreadsheetObj /></g>
+              <IsoDefs />
+              <g transform="translate(0 60) scale(1.4)"><Spreadsheet /></g>
             </svg>
             <div className="xl">
               {['Item | Qty | Unit | Rate', '4mm FR cable LS | 100 | mtr | 125', 'GST | | | 18%'].map((r) => <div key={r} className="xl-row mono">{r}</div>)}
@@ -338,7 +322,7 @@ function InputPlayground() {
           </div>
           <div className="pg-picker" role="radiogroup" aria-label="Input format">
             {inputs.filter((i) => i.kind !== 'tender').map((i) => (
-              <button key={i.kind} type="button" role="radio" aria-checked={kind === i.kind} className={kind === i.kind ? 'on' : ''} onClick={() => setKind(i.kind)}>
+              <button key={i.kind} type="button" role="radio" data-cue={`ch4-pg-${i.kind}`} aria-checked={kind === i.kind} className={kind === i.kind ? 'on' : ''} onClick={() => setKind(i.kind)}>
                 {ICONS[i.kind]}{i.label}
               </button>
             ))}

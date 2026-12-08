@@ -28,12 +28,55 @@ src/
     chapters.ts         Chapter titles, HUD state text, presenter notes
     index.ts            Combines every evidence record for the evidence drawer
     types.ts            Evidence metadata types and labels
-  iso/iso.tsx           Isometric SVG primitives (Box, Cylinder, Sheet, Engine, Gate, ...)
-  components/           Screen (scroll timeline wrapper), HUD, drawer, inspector, JSON viewer
+    narration.ts        Judge Mode narration script and cue timeline (figures from the files above)
+    narration-manifest.json  Generated: per-segment audio durations
+  components/
+    isometric/          Illustration system (see below)
+    presentation/       Judge Mode: player, audio clock, camera/spotlight, cursor, welcome modal
+    Screen, Hud, Overlays, JsonView, ui
+public/narration/       Generated narration MP3s (Deepgram Aura, build-time)
+scripts/
+  narration/generate.mjs   Generates narration audio (dev only)
+  research/tavily.mjs      Visual research search helper (dev only)
+  visual/serve.mjs         Static server for dist/ (dev only)
+docs/                   VISUAL_RESEARCH.md, VISUAL_AUDIT.md and their screenshots
   chapters/             Ch01Intro … Ch07Impact
   state/                Shared UI state and navigation
   styles/               base.css (tokens, HUD, layout, print) and chapters.css
 ```
+
+## Isometric illustration system
+
+`src/components/isometric/` holds every illustration. One world-to-screen projection (`geometry.ts`, 30° axes, light from the upper left) is shared by:
+
+- `primitives.tsx`: `Prism`, `RoundBlock` (rounded silhouette), `Plate`, `Cyl`, flat `Shadow`, `GroundGrid` (one SVG pattern), `Footprint`, `FaceText`, `IsoDefs`
+- `connectors.tsx`: `Flow` (states: idle, active, done, blocked, conditional, feedback, reused), `Token` information symbols, `Packet`, `Port`
+- `annotations.tsx`: neo-brutalist `Pill`, `Badge`, `Note`, and `layoutLabels` collision avoidance
+- `documents.tsx`, `devices.tsx`, `infrastructure.tsx`, `stations.tsx`: PDF quotation, spreadsheet, tender binder, scanner, purchase order, policy, phone, voice unit, Superlinked SIE engine (with states and an exploded view), model modules, catalogue, semantic engine, reranker, role workstations, supervisor tower, compliance gate, approval console
+- `Scene.tsx`: `IsoScene`, the SVG wrapper and Judge Mode camera target. It pauses SMIL and CSS animations off-screen.
+
+Stroke weights are 2 px for outlines and 1.25 px for inner edges. Colours come from the brand palette in `geometry.ts`.
+
+## Judge Mode
+
+A welcome modal offers **Start Judge Mode** or **Explore manually**. Audio never starts before the visitor presses Start. The HUD **Judge Mode** button (or `J`) starts from the current chapter.
+
+- The narration audio is the clock. Each frame derives the scroll position (which scrubs the existing chapter timelines), spotlight and camera framing, cursor target, captions and one-shot clicks from the playback position. Pausing pauses everything, and seeking rebuilds the state (for example, seeking before the approval resets the simulated PO).
+- The virtual cursor triggers existing handlers only (inspectors, layer explorer, playground, clarification, simulated approval).
+- Scrolling, touching, clicking or pressing a key hands control to the visitor. The player then shows **Resume Judge Mode**.
+- Player controls: play/pause (Space), restart, previous/next chapter, seekable timeline, volume, mute, captions, fullscreen, exit (Esc).
+
+### Regenerating narration
+
+Narration audio is generated once at development time, never in the browser:
+
+```bash
+export DEEPGRAM_API_KEY=...            # never commit this
+export DEEPGRAM_TTS_MODEL=aura-2-thalia-en
+node --experimental-strip-types scripts/narration/generate.mjs
+```
+
+The script calls Deepgram only for segments whose text or voice changed. It writes `public/narration/*.mp3` and `src/data/narration-manifest.json`. Edit `src/data/narration.ts` to change the script or cues.
 
 ## Updating figures after verification
 
@@ -69,7 +112,9 @@ Submission links appear automatically once `url` is set in `submission.ts`.
 | F | Fullscreen |
 | E | Research & evidence drawer |
 | M | Business / Engineering explanation mode |
-| Esc | Close drawer or inspector |
+| Esc | Close drawer or inspector; exit Judge Mode |
+| J | Start Judge Mode from the current chapter |
+| Space | Play / pause Judge Mode |
 
 Deep links: `#intro`, `#problem`, `#agents`, `#multimodal`, `#retrieval`, `#demo`, `#impact`.
 

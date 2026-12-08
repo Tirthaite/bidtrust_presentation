@@ -2,18 +2,18 @@ import { useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, Expand, ModeText, Segmented } from '../components/ui'
-import { AgentStation, Box, Cylinder, Gate, IsoDefs, IsoPath, P, Receipt, Shadow, palette, topPlane } from '../iso/iso'
+import { IsoScene, Plate, Shadow, Flow, Pill, Workstation, SupervisorTower, SuperlinkedEngine, ApprovalConsole, ComplianceGate, ENGINE_PORTS, P, palette, curveD, type Role } from '../components/isometric'
 import { agents, simTasks, SIM_HANDOFF, supervisor, type SimTask } from '../data/agents'
 import { cycleTarget } from '../data/business'
 import { useStore } from '../state/store'
 
-const O = { x: 520, y: 330 }
+const O = { x: 560, y: 300 }
 const at = (wx: number, wy: number, wz = 0) => {
   const [a, b] = P(wx, wy, wz)
   return { x: a + O.x, y: b + O.y }
 }
 /** Chapter 02 line positions, reused so the stations visibly re-arrange. */
-const line = (i: number) => ({ x: 150 + i * 130 - 40, y: 150 + i * 75 - 20 })
+const line = (i: number) => ({ x: 120 + i * 130, y: 150 + i * 75 })
 
 const AGENT_POS: Record<string, [number, number]> = {
   validation: [-175, -175],
@@ -22,8 +22,11 @@ const AGENT_POS: Record<string, [number, number]> = {
   financial: [175, 175],
 }
 const SUP = at(0, 0, 16)
-const REC = at(330, -150, 0)
-const GATE = at(470, 60, 0)
+const ENG = at(-150, 420, 0)
+const REC = at(420, -60, 0)
+const GATE = at(470, 150, 0)
+const ENG_OUT = { x: ENG.x + ENGINE_PORTS.out.x * 0.72, y: ENG.y + ENGINE_PORTS.out.y * 0.72 }
+const agentAt = (id: string) => at(...AGENT_POS[id], 16)
 
 const summaries: Record<string, string> = {
   validation: 'Identity, documents and mandatory qualifications.',
@@ -79,17 +82,17 @@ export function Ch03Agents() {
     const l5 = line(5)
     tl.from(q('.gate'), { x: l5.x - GATE.x, y: l5.y - GATE.y, duration: 1.2, ease: 'power3.inOut' }, 0.65)
     tl.from(q('.ghost-line'), { opacity: 0.6, duration: 0.5 }, 0.4)
-    // 2. SIE platform rises beneath
-    tl.from(q('.sie-platform'), { opacity: 0, y: 80, duration: 0.9, ease: 'power2.out' }, 1.5)
-    tl.from(q('.sie-label'), { opacity: 0, duration: 0.4 }, 2.0)
+    // 2. Superlinked engine becomes the shared infrastructure
+    tl.from(q('.sie-platform'), { y: 60, filter: 'saturate(0)', duration: 0.9, ease: 'power2.out' }, 1.5)
+    tl.from(q('.sie-label, .shared-link'), { opacity: 0, stagger: 0.06, duration: 0.4 }, 2.0)
     // 3. supervisor connects
-    tl.from(q('.sup-link'), { strokeDashoffset: 260, duration: 0.6, stagger: 0.08, ease: 'none' }, 2.3)
+    tl.from(q('.sup-link'), { opacity: 0, stagger: 0.08, duration: 0.4 }, 2.3)
     // 4. concurrent activation
-    tl.from(q('.ag-pulse'), { scale: 0, opacity: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2)' }, 3.0)
-    tl.from(q('.ag-state'), { opacity: 0, y: 6, duration: 0.3 }, 3.1)
-    // 5. converge
-    tl.from(q('.conv-link'), { strokeDashoffset: 400, duration: 0.6, ease: 'none' }, 3.6)
-    tl.from(q('.rec'), { opacity: 0, y: 40, duration: 0.6, ease: 'back.out(1.6)' }, 4.1)
+    tl.from(q('.ag-state'), { opacity: 0, y: 6, duration: 0.3 }, 3.0)
+    // 5. converge, negotiation feedback, human approval
+    tl.from(q('.conv-link'), { opacity: 0, duration: 0.5 }, 3.6)
+    tl.from(q('.rec'), { y: 30, filter: 'saturate(0)', duration: 0.6, ease: 'power3.out' }, 4.0)
+    tl.from(q('.neg-loop'), { opacity: 0, duration: 0.4 }, 4.3)
     tl.from(q('.rec-label, .gate-label'), { opacity: 0, duration: 0.4 }, 4.4)
     tl.to({}, { duration: 0.5 })
   }
@@ -128,67 +131,76 @@ export function Ch03Agents() {
           </div>
 
           <div className="scene">
-            <svg viewBox="0 0 1100 680" role="img" aria-label="Departmental stations re-arrange into four agents around a supervisor on the Superlinked SIE platform, converging on a recommendation behind a human approval gate">
-              <IsoDefs id="a" />
+            <IsoScene w={1100} h={680} gridOrigin={[O.x, O.y]} camera="ch3" label="Departmental stations re-arrange into four agent workstations around a supervisor, all drawing on the Superlinked SIE engine, converging on a recommendation behind a human approval console">
               <g className="ghost-line" opacity={0}>
-                {Array.from({ length: 6 }, (_, i) => <circle key={i} cx={line(i).x + 40} cy={line(i).y + 20} r={4} fill={palette.neutral} />)}
+                {Array.from({ length: 6 }, (_, i) => <circle key={i} cx={line(i).x} cy={line(i).y} r={4} fill={palette.neutral} />)}
+              </g>
+              {/* shared floor */}
+              <g transform={`translate(${O.x} ${O.y})`} data-focus="ch3-floor">
+                <Shadow x={-280} y={-280} w={560} d={560} spread={14} round />
+                <Plate x={-280} y={-280} w={560} d={560} h={12} r={36} t="#E7EDFB" />
               </g>
 
-              <g transform={`translate(${O.x} ${O.y})`}>
-                <g className="sie-platform hot" role="button" tabIndex={0} aria-label="Superlinked SIE shared intelligence layer" onClick={openSie} onKeyDown={(e) => e.key === 'Enter' && openSie()}>
-                  <Shadow x={-280} y={-280} w={560} d={560} spread={20} opacity={0.1} />
-                  <Box x={-280} y={-280} w={560} d={560} h={16} t="coral" />
-                  <g transform={topPlane(-280, -280, 16)} opacity={0.25}>
-                    {Array.from({ length: 13 }, (_, i) => <line key={'a' + i} x1={i * 46} x2={i * 46} y1={0} y2={560} stroke="#fff" />)}
-                    {Array.from({ length: 13 }, (_, i) => <line key={'b' + i} y1={i * 46} y2={i * 46} x1={0} x2={560} stroke="#fff" />)}
-                  </g>
-                </g>
-                <g className="sie-label" transform={`translate(${P(280, 280, 0)[0]} ${P(280, 280, 0)[1] + 46})`}>
-                  <text className="svg-label strong coral" x={0} y={0} textAnchor="middle">SUPERLINKED SIE · shared intelligence layer</text>
-                </g>
-                {Object.values(AGENT_POS).map(([x, y], i) => (
-                  <IsoPath key={i} className="sup-link" points={[[0, 0, 16], [x, y, 16]]} stroke={palette.blue} strokeWidth={2.5} strokeDasharray="260" strokeDashoffset={0} />
-                ))}
-              </g>
-
+              {/* shared evidence conduits from the engine */}
               {agents.map((a) => {
-                const p = at(...AGENT_POS[a.id], 16)
+                const p = agentAt(a.id)
+                return <g key={a.id} className="shared-link"><Flow d={curveD(ENG_OUT, { x: p.x - 30, y: p.y + 34 }, 0.4)} state="reused" color={palette.coral} arrow="end" /></g>
+              })}
+              {/* supervisor ↔ agents */}
+              {agents.map((a) => {
+                const p = agentAt(a.id)
+                return <g key={a.id} className="sup-link"><Flow d={`M${SUP.x} ${SUP.y - 10} L${p.x} ${p.y - 6}`} state="active" color={palette.blue} arrow="both" /></g>
+              })}
+              {/* converge to recommendation */}
+              <g className="conv-link">
+                <Flow d={curveD({ x: agentAt('rfi').x + 50, y: agentAt('rfi').y + 10 }, { x: REC.x - 50, y: REC.y - 10 }, 0.5)} state="done" />
+                <Flow d={curveD({ x: agentAt('financial').x + 50, y: agentAt('financial').y }, { x: REC.x - 40, y: REC.y + 14 }, 0.5)} state="done" />
+                <Flow d={`M${REC.x + 10} ${REC.y + 40} C${REC.x + 20} ${REC.y + 90}, ${GATE.x} ${GATE.y - 90}, ${GATE.x} ${GATE.y - 50}`} state="done" />
+              </g>
+              <g className="neg-loop">
+                <Flow d={`M${REC.x - 10} ${REC.y + 46} C${REC.x - 40} ${REC.y + 140}, ${agentAt('financial').x + 80} ${agentAt('financial').y + 80}, ${agentAt('financial').x + 40} ${agentAt('financial').y + 40}`} state="feedback" />
+                <Pill x={REC.x - 70} y={REC.y + 120} text="negotiation feedback" tone="blue" size={10} />
+              </g>
+
+              {/* Superlinked engine */}
+              <g transform={`translate(${ENG.x} ${ENG.y})`} data-focus="ch3-sie">
+                <g className="sie-platform hot" role="button" tabIndex={0} aria-label="Superlinked SIE shared intelligence layer" data-cue="ch3-sie" onClick={openSie} onKeyDown={(e) => e.key === 'Enter' && openSie()}>
+                  <g transform="scale(0.72)"><SuperlinkedEngine state="retrieve" /></g>
+                </g>
+              </g>
+              <g className="sie-label"><Pill x={ENG.x - 10} y={ENG.y + 112} text="Superlinked SIE · shared evidence" tone="coral" bold /></g>
+
+              <g data-focus="ch3-agents">
+              {agents.map((a) => {
+                const p = agentAt(a.id)
                 return (
-                  <g key={a.id} transform={`translate(${p.x} ${p.y})`}>
-                    <g className={`ag-${a.id} hot`} role="button" tabIndex={0} aria-label={a.name} onClick={() => openAgent(a.id)} onKeyDown={(e) => e.key === 'Enter' && openAgent(a.id)}>
-                      <ellipse className="ag-pulse" cx={0} cy={0} rx={70} ry={40} fill="none" stroke={palette.blue} strokeWidth={2} strokeDasharray="4 6" />
-                      <g className="tint sat"><AgentStation label={a.short} /></g>
-                      <g className="ag-state" transform="translate(0 -88)">
-                        <rect x={-36} y={-11} width={72} height={20} rx={10} fill="#fff" stroke={palette.blue} />
-                        <text x={0} y={3} textAnchor="middle" className="svg-label tiny">running</text>
-                      </g>
+                  <g key={a.id} transform={`translate(${p.x} ${p.y})`} data-focus={`ch3-agent-${a.id}`}>
+                    <g className={`ag-${a.id} hot`} role="button" tabIndex={0} aria-label={a.name} data-cue={`ch3-agent-${a.id}`} onClick={() => openAgent(a.id)} onKeyDown={(e) => e.key === 'Enter' && openAgent(a.id)}>
+                      <g className="tint" transform="scale(0.86)"><Workstation role={a.id as Role} status="running" /></g>
+                      <Pill x={0} y={64} text={a.short} tone="blue" size={10.5} bold />
+                      <g className="ag-state"><Pill x={0} y={-104} text="running" tone="paper" dot size={10} /></g>
                     </g>
                   </g>
                 )
               })}
 
-              <g transform={`translate(${SUP.x} ${SUP.y})`}>
-                <g className="sup hot" role="button" tabIndex={0} aria-label="Procurement Supervisor" onClick={openSupervisor} onKeyDown={(e) => e.key === 'Enter' && openSupervisor()}>
-                  <g className="tint sat">
-                    <Shadow x={-44} y={-44} w={88} d={88} spread={6} />
-                    <Box x={-44} y={-44} w={88} d={88} h={14} t="blue" />
-                    <Box x={-28} y={-28} w={56} d={56} h={40} z={14} t="ink" />
-                    <Cylinder r={16} h={20} z={54} t="blue" />
-                  </g>
-                  <text x={0} y={60} textAnchor="middle" className="svg-label strong">Supervisor</text>
+              <g transform={`translate(${SUP.x} ${SUP.y})`} data-focus="ch3-supervisor">
+                <g className="sup hot" role="button" tabIndex={0} aria-label="Procurement Supervisor" data-cue="ch3-supervisor" onClick={openSupervisor} onKeyDown={(e) => e.key === 'Enter' && openSupervisor()}>
+                  <g className="tint"><SupervisorTower /></g>
+                  <Pill x={0} y={58} text="Supervisor" tone="ink" size={10.5} bold />
                 </g>
               </g>
+              </g>
 
-              <path className="conv-link" d={`M ${at(175, -175, 16).x + 50} ${at(175, -175, 16).y} Q ${REC.x - 60} ${REC.y - 120} ${REC.x} ${REC.y - 20} M ${at(175, 175, 16).x + 50} ${at(175, 175, 16).y} Q ${REC.x - 40} ${REC.y + 60} ${REC.x} ${REC.y}`} fill="none" stroke={palette.mint} strokeWidth={2.5} strokeDasharray="400" strokeDashoffset={0} />
-              <g transform={`translate(${REC.x} ${REC.y})`}>
-                <g className="rec"><Shadow w={50} d={78} spread={5} /><Receipt t="mint" /></g>
-                <text className="svg-label strong rec-label" x={-10} y={-70}>Recommendation</text>
+              <g transform={`translate(${REC.x} ${REC.y})`} data-focus="ch3-rec">
+                <g className="rec"><g transform="scale(0.8)"><ComplianceGate state="pass" /></g></g>
+                <g className="rec-label"><Pill x={0} y={-82} text="policy check → recommendation" tone="mint" size={10} /></g>
               </g>
-              <g transform={`translate(${GATE.x} ${GATE.y})`}>
-                <g className="gate"><Gate barTone="amber" /></g>
-                <text className="svg-label strong gate-label" x={-40} y={40}>Human approval</text>
+              <g transform={`translate(${GATE.x} ${GATE.y})`} data-focus="ch3-gate">
+                <g className="gate"><g transform="scale(0.8)"><ApprovalConsole /></g></g>
+                <g className="gate-label"><Pill x={0} y={62} text="human approval" tone="amber" dot size={10.5} /></g>
               </g>
-            </svg>
+            </IsoScene>
           </div>
         </div>
       </Screen>

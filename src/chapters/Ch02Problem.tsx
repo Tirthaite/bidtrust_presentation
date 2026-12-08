@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag } from '../components/ui'
-import { Box, Cylinder, IsoDefs, P, Shadow, Sheet, Stack, palette, FloorGrid } from '../iso/iso'
+import { IsoScene, Prism, Cyl, Plate, Shadow, Footprint, Flow, Pill, Note, PaperPile, PdfQuote, Workstation, P, palette, INK, type Role } from '../components/isometric'
 import { stations } from '../data/agents'
 import { research } from '../data/research'
+import { useStore } from '../state/store'
 
 const SPACING = 150
-const ORIGIN = { x: 150, y: 150 }
+const ORIGIN = { x: 120, y: 150 }
+const VB = { w: 1100, h: 640 }
 const st = (i: number) => {
   const [x, y] = P(i * SPACING, 0)
   return { x: x + ORIGIN.x, y: y + ORIGIN.y }
@@ -14,22 +16,32 @@ const st = (i: number) => {
 const TOTAL_DAYS = stations.reduce((s, x) => s + x.workDays + x.waitDays, 0)
 const WORK_DAYS = stations.reduce((s, x) => s + x.workDays, 0)
 const OFFSETS = stations.map((_, i) => stations.slice(0, i).reduce((a, x) => a + x.workDays + x.waitDays, 0))
+const ROLE: Record<string, Role> = { sv: 'validation', rfi: 'rfi', tech: 'technical', fin: 'financial', neg: 'negotiation', auth: 'approval' }
 
-function StationObj({ i, hot }: { i: number; hot: boolean }) {
+/** Amber waiting clock standing beside a handoff. */
+function WaitClock() {
   return (
     <g>
-      <Shadow x={-40} y={-120} w={80} d={60} spread={6} />
-      <Box x={-40} y={-120} w={80} d={60} h={34} t={hot ? 'sand' : 'neutral'} />
-      <Box x={-24} y={-116} w={48} d={4} h={24} z={34} t="ink" />
-      <Sheet x={-30} y={-104} z={34} w={26} d={32} lines={3} />
-      <text x={P(0, -90, 0)[0]} y={P(0, -90, 0)[1] - 92} textAnchor="middle" className="svg-label strong small">{stations[i].name}</text>
+      <Cyl r={13} h={7} t="amber" />
+      <g transform={`translate(0 ${-7 - 22})`}>
+        <circle r={13} fill="#fff" stroke={INK} strokeWidth={1.8} />
+        <path d="M0 -8 V0 L5 4" fill="none" stroke={INK} strokeWidth={1.8} strokeLinecap="round" />
+        <rect x={-1.5} y={9} width={3} height={6} fill={INK} />
+      </g>
     </g>
   )
 }
 
+const PINS: { id: string; at: number; x: number; y: number; lines: string[] }[] = [
+  { id: 'deloitte-silos', at: 1, x: 640, y: 40, lines: ['respondents cite siloed', 'working practices'] },
+  { id: 'cag-ongc', at: 3, x: 820, y: 150, lines: ['avoidable expenditure', 'linked to delayed buying'] },
+  { id: 'cag-mppt', at: 5, x: 900, y: 290, lines: ['for one bid evaluation', '(public audit finding)'] },
+]
+
 export function Ch02Problem() {
   const [hover, setHover] = useState<number | null>(null)
   const [openCase, setOpenCase] = useState<string | null>(null)
+  const { openDrawer } = useStore()
   const last = st(stations.length - 1)
 
   const build: Build = (tl, q) => {
@@ -84,56 +96,84 @@ export function Ch02Problem() {
           </div>
 
           <div className="scene line-scene">
-            <svg viewBox="0 0 1100 640" role="img" aria-label="A supplier quotation travels through six departmental stations, collecting documents and waiting periods at each handoff">
-              <IsoDefs id="p" />
-              <g transform={`translate(${ORIGIN.x} ${ORIGIN.y})`}>
-                <FloorGrid size={900} step={75} x={-90} y={-200} />
-                <Box x={-90} y={-30} w={SPACING * 5 + 180} d={56} h={10} t="neutral" />
-                {Array.from({ length: 16 }, (_, i) => {
-                  const [a, b] = P(-80 + i * 60, -2, 10)
-                  return <line key={i} x1={a} y1={b} x2={a - 24} y2={b + 14} stroke="#202536" strokeOpacity={0.1} />
-                })}
+            <IsoScene w={VB.w} h={VB.h} gridOrigin={[ORIGIN.x, ORIGIN.y]} camera="ch2" label="A supplier quotation travels through six departmental workstations, collecting paper piles and waiting periods at each handoff">
+              {/* conveyor lane */}
+              <g transform={`translate(${ORIGIN.x} ${ORIGIN.y})`} data-focus="ch2-lane">
+                <Shadow x={-80} y={70} w={SPACING * 5 + 160} d={60} spread={6} />
+                <Plate x={-80} y={70} w={SPACING * 5 + 160} d={60} h={8} r={18} t="neutral" />
+                <Footprint x={-64} y={92} z={8} w={SPACING * 5 + 128} d={16} r={8} dash="10 8" opacity={0.6} />
               </g>
+              {/* handoff flows with re-verification loops */}
+              {stations.map((_s, i) => {
+                if (i === 0) return null
+                const a = st(i - 1), b = st(i)
+                const [ax, ay] = P(50, 100, 8), [bx, by] = P(-50, 100, 8)
+                return (
+                  <g key={i}>
+                    <Flow d={`M${a.x + ax} ${a.y + ay} L${b.x + bx} ${b.y + by}`} state="idle" />
+                    <g className={`recheck-${i}`}>
+                      <Flow d={`M${b.x + bx - 8} ${b.y + by - 40} C${b.x + bx - 30} ${b.y + by - 90}, ${a.x + ax + 30} ${a.y + ay - 90}, ${a.x + ax + 10} ${a.y + ay - 46}`} state="conditional" />
+                      <Pill x={(a.x + b.x) / 2 + 52} y={(a.y + b.y) / 2 + 30} text="re-verify" tone="amber" size={9.5} />
+                    </g>
+                  </g>
+                )
+              })}
               {stations.map((s, i) => {
                 const p = st(i)
                 return (
-                  <g key={s.id} transform={`translate(${p.x} ${p.y})`}>
+                  <g key={s.id} transform={`translate(${p.x} ${p.y})`} data-focus={`ch2-station-${i}`}>
+                    <g transform={`translate(${P(60, -40)[0]} ${P(60, -40)[1]})`}><g className={`pile-${i}`}>
+                      <PaperPile n={2 + i} w={30} d={38} accent={i % 2 ? palette.amber : palette.blue} />
+                    </g></g>
                     <g
-                      className={`station hot ${hover === i ? 'is-hover' : ''}`}
+                      className={`station-g hot ${hover === i ? 'is-hover' : ''}`}
                       tabIndex={0}
                       role="button"
                       aria-label={`${s.name}: ${s.role}`}
+                      data-cue={`ch2-station-${i}`}
                       onMouseEnter={() => setHover(i)}
                       onMouseLeave={() => setHover(null)}
                       onFocus={() => setHover(i)}
                       onBlur={() => setHover(null)}
+                      transform="scale(0.8)"
                     >
-                      <StationObj i={i} hot={hover === i} />
+                      <Workstation role={ROLE[s.id]} human />
                     </g>
-                    <g className={`pile-${i}`}>
-                      <Stack x={34} y={40} n={2 + i} w={34} d={44} />
-                    </g>
-                    <g className={`wait-${i}`} transform="translate(122 -50)">
-                      <Cylinder r={13} h={8} t="amber" />
-                      <text x={0} y={-24} textAnchor="middle" className="svg-label wait">+{s.waitDays}d wait</text>
-                    </g>
-                    {i > 0 && (
-                      <g className={`recheck-${i}`} transform="translate(30 -4)">
-                        <rect x={-34} y={-11} width={68} height={20} rx={10} fill="#fff" stroke={palette.amber} />
-                        <text x={0} y={3} textAnchor="middle" className="svg-label tiny">re-verify</text>
-                      </g>
-                    )}
+                    <g transform={`translate(${P(70, 70)[0]} ${P(70, 70)[1]})`}><g className={`wait-${i}`}>
+                      <WaitClock />
+                    </g></g>
+                  </g>
+                )
+              })}
+              {stations.map((s, i) => {
+                const p = st(i)
+                const [wx, wy] = P(70, 70)
+                return (
+                  <g key={s.id} pointerEvents="none">
+                    <Pill x={p.x - 40} y={p.y - 104} text={s.name} tone="paper" size={10.5} bold />
+                    <g className={`wait-${i}`}><Pill x={p.x + wx + 18} y={p.y + wy + 14} text={`+${s.waitDays}d wait`} tone="amber" size={10} align="start" /></g>
+                  </g>
+                )
+              })}
+              {PINS.map((pin) => {
+                const p = st(pin.at)
+                const r = research.find((x) => x.id === pin.id)!
+                return (
+                  <g key={pin.id} className="hot research-pin" role="button" tabIndex={0} data-cue={`ch2-pin-${pin.id}`} aria-label={`${r.title}: ${r.display}. Open source details.`} onClick={() => openDrawer(pin.id)} onKeyDown={(e) => e.key === 'Enter' && openDrawer(pin.id)}>
+                    <path d={`M${pin.x + 20} ${pin.y + 70} L${p.x + 30} ${p.y - 100}`} stroke={INK} strokeWidth={1.2} strokeDasharray="2 3" />
+                    <circle cx={p.x + 30} cy={p.y - 100} r={3} fill={INK} />
+                    <Note x={pin.x} y={pin.y} w={190} title={r.display} lines={pin.lines} tone="amber" />
                   </g>
                 )
               })}
               <g transform={`translate(${last.x} ${last.y})`}>
                 <g className="quote-doc">
-                  <Sheet x={-20} y={-24} z={12} w={36} d={46} lines={3} accent={palette.blue} />
+                  <g transform={`translate(${P(0, 100, 8)[0]} ${P(0, 100, 8)[1] - 4}) scale(0.55)`}><PdfQuote sheets={2} /></g>
                 </g>
               </g>
-            </svg>
+            </IsoScene>
             {hover !== null && (
-              <div className="tip" style={{ left: `${(st(hover).x / 1100) * 100}%`, top: `${((st(hover).y - 210) / 640) * 100}%` }} role="tooltip">
+              <div className="tip" style={{ left: `${(st(hover).x / VB.w) * 100}%`, top: `${((st(hover).y - 190) / VB.h) * 100}%` }} role="tooltip">
                 <strong>{stations[hover].name}</strong>
                 <span>{stations[hover].role}</span>
               </div>
@@ -180,24 +220,25 @@ export function Ch02Problem() {
                 <article key={r.id} className={`exhibit ${open ? 'open' : ''}`}>
                   <button type="button" className="exhibit-hit" aria-expanded={open} onClick={() => setOpenCase(open ? null : r.id)}>
                     <svg className="exhibit-ill" viewBox="-130 -170 260 210" aria-hidden>
-                      <IsoDefs id={`e${i}`} />
+                      <defs><filter id="iso-soft"><feGaussianBlur stdDeviation="5" /></filter></defs>
+                      
                       {i === 0 && (
                         <g>
                           <Shadow x={-40} y={-50} w={80} d={100} />
-                          {Array.from({ length: 12 }, (_, k) => <Box key={k} x={-40} y={-50} z={k * 9} w={80} d={100} h={6} t={k === 11 ? 'amber' : 'paper'} />)}
+                          {Array.from({ length: 12 }, (_, k) => <Prism key={k} x={-40} y={-50} z={k * 9} w={80} d={100} h={6} t={k === 11 ? 'amber' : 'paper'} sw={1.5} />)}
                         </g>
                       )}
                       {i === 1 && (
                         <g>
                           {[[-50, -10, 9], [0, -30, 12], [40, 20, 6], [-10, 40, 4]].map(([x, y, n], k) => (
-                            <g key={k}>{Array.from({ length: n }, (_, j) => <Cylinder key={j} cx={x} cy={y} z={j * 9} r={22} h={7} t={j === n - 1 ? 'amber' : 'sand'} />)}</g>
+                            <g key={k}>{Array.from({ length: n }, (_, j) => <Cyl key={j} cx={x} cy={y} z={j * 9} r={22} h={7} t={j === n - 1 ? 'amber' : 'sand'} sw={1.5} />)}</g>
                           ))}
                         </g>
                       )}
                       {i === 2 && (
                         <g>
                           {[[-60, -20], [-10, -60], [20, 20], [70, -20]].map(([x, y], k) => (
-                            <Cylinder key={k} cx={x} cy={y} r={20} h={k < 2 ? 110 : 80} t={k === 0 || k === 1 ? 'amber' : 'neutral'} rings={3} />
+                            <Cyl key={k} cx={x} cy={y} r={20} h={k < 2 ? 110 : 80} t={k === 0 || k === 1 ? 'amber' : 'neutral'} rings={3} />
                           ))}
                         </g>
                       )}

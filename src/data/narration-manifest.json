@@ -1,0 +1,162 @@
+{
+  "model": "aura-2-thalia-en",
+  "bitrate": 48000,
+  "segments": {
+    "01-intro": {
+      "hash": "e3992d7fd8b4",
+      "duration": 33.528,
+      "bytes": 201168,
+      "weights": [
+        93,
+        102,
+        74,
+        124,
+        91,
+        101
+      ]
+    },
+    "02-problem": {
+      "hash": "4abebfb40546",
+      "duration": 48.768,
+      "bytes": 292608,
+      "weights": [
+        52,
+        158,
+        47,
+        114,
+        89,
+        149,
+        120,
+        120
+      ]
+    },
+    "03-agents": {
+      "hash": "66fccb14a134",
+      "duration": 35.688,
+      "bytes": 214128,
+      "weights": [
+        71,
+        127,
+        156,
+        135,
+        122
+      ]
+    },
+    "03-target": {
+      "hash": "fa033b84cf05",
+      "duration": 12.984,
+      "bytes": 77904,
+      "weights": [
+        115,
+        125
+      ]
+    },
+    "04-multimodal": {
+      "hash": "9d8744b7218f",
+      "duration": 41.208,
+      "bytes": 247248,
+      "weights": [
+        76,
+        49,
+        77,
+        72,
+        116,
+        139,
+        130
+      ]
+    },
+    "04-benchmark": {
+      "hash": "7b9424006139",
+      "duration": 21.984,
+      "bytes": 131904,
+      "weights": [
+        111,
+        119,
+        117
+      ]
+    },
+    "04-playground": {
+      "hash": "5d2ab37e5a6e",
+      "duration": 9.648,
+      "bytes": 57888,
+      "weights": [
+        79,
+        102
+      ]
+    },
+    "05-retrieval": {
+      "hash": "b833e4214c15",
+      "duration": 40.536,
+      "bytes": 243216,
+      "weights": [
+        90,
+        127,
+        119,
+        65,
+        127,
+        121
+      ]
+    },
+    "05-evidence": {
+      "hash": "454519b45e98",
+      "duration": 15.504,
+      "bytes": 93024,
+      "weights": [
+        47,
+        104,
+        125
+      ]
+    },
+    "06-demo": {
+      "hash": "b11c9e2d4fa8",
+      "duration": 30.384,
+      "bytes": 182304,
+      "weights": [
+        63,
+        80,
+        42,
+        121,
+        59,
+        100,
+        101
+      ]
+    },
+    "06-numbers": {
+      "hash": "87e0a457b874",
+      "duration": 20.016,
+      "bytes": 120096,
+      "weights": [
+        193,
+        117
+      ]
+    },
+    "06-approval": {
+      "hash": "46124156171a",
+      "duration": 11.256,
+      "bytes": 67536,
+      "weights": [
+        100,
+        115
+      ]
+    },
+    "07-impact": {
+      "hash": "a061279c825e",
+      "duration": 23.304,
+      "bytes": 139824,
+      "weights": [
+        50,
+        208,
+        138
+      ]
+    },
+    "07-close": {
+      "hash": "f4297a9d4dd8",
+      "duration": 13.464,
+      "bytes": 80784,
+      "weights": [
+        135,
+        67
+      ]
+    }
+  }
+}

@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, Expand, Segmented } from '../components/ui'
-import { Box, Cylinder, Gate, IsoDefs, P, Receipt, Shadow, Stack, palette, topPlane } from '../iso/iso'
+import { IsoScene, RoundBlock, Prism, Shadow, TenderBinder, ModelModule, ComplianceGate, Token, P, palette, topPlane, INK } from '../components/isometric'
 import { stackLayers, type Owner } from '../data/models'
 import { benchmarkById } from '../data/benchmarks'
 import { useStore } from '../state/store'
 
 const SW = 230
 const SD = 150
-const GAP = 66
-const ORIGIN = { x: 300, y: 480 }
+const GAP = 80
+const ORIGIN = { x: 300, y: 590 }
 const N = stackLayers.length
 const zOf = (i: number) => (N - 1 - i) * GAP
 
@@ -19,32 +19,57 @@ const LAYER_TONE: Record<string, string> = {
 const OWNER_LABEL: Record<Owner, string> = { superlinked: 'Superlinked SIE', bidtrust: 'BidTrust application', groq: 'Groq + SIE fallback', vapi: 'Vapi', infra: 'Infrastructure' }
 const OWNER_CLASS: Record<Owner, string> = { superlinked: 'coral', bidtrust: 'blue', groq: 'slate', vapi: 'slate', infra: 'slate' }
 
+function at(x: number, y: number, z: number) {
+  const [a, b] = P(x, y, z)
+  return `translate(${a} ${b})`
+}
+
 function LayerProps({ id, z }: { id: string; z: number }) {
   const cx = SW / 2
   const cy = SD / 2
   switch (id) {
     case 'ingest':
-      return <g><Stack x={40} y={30} z={z} n={5} w={50} d={64} accent={palette.blue} />{[0, 1, 2, 3].map((i) => <Box key={i} x={120 + (i % 2) * 34} y={30 + Math.floor(i / 2) * 44} z={z} w={26} d={34} h={4} t="paper" />)}</g>
+      return (
+        <g>
+          <g transform={at(56, cy, z)}><g transform="scale(0.7)"><TenderBinder w={86} d={110} h={30} /></g></g>
+          {[0, 1, 2, 3, 4, 5].map((i) => <Prism key={i} className={`chunk chunk-${i}`} x={118 + (i % 3) * 30} y={26 + Math.floor(i / 3) * 52} z={z} w={24} d={40} h={4} t={i === 4 ? 'amber' : 'paper'} sw={1.4} />)}
+        </g>
+      )
     case 'embed':
-      return <g transform={topPlane(30, 20, z)}>{Array.from({ length: 24 }, (_, i) => <circle key={i} cx={10 + (i % 8) * 22} cy={12 + Math.floor(i / 8) * 34} r={4.5} fill={palette.ink} opacity={0.18 + ((i * 7) % 5) * 0.1} />)}</g>
+      return (
+        <g transform={topPlane(24, 16, z)}>
+          {Array.from({ length: 24 }, (_, i) => <circle key={i} className="vec-node" style={{ animationDelay: `${(i % 6) * 0.15}s` }} cx={10 + (i % 8) * 24} cy={14 + Math.floor(i / 8) * 40} r={5} fill={i % 5 === 0 ? palette.coral : '#fff'} stroke={INK} strokeWidth={1.3} />)}
+        </g>
+      )
     case 'hybrid':
       return (
         <g transform={topPlane(0, 0, z)}>
-          <path d={`M 20 30 C 90 30, 120 75, 190 75`} stroke={palette.violet} strokeWidth={6} fill="none" strokeLinecap="round" />
-          <path d={`M 20 120 C 90 120, 120 75, 190 75`} stroke={palette.blue} strokeWidth={6} fill="none" strokeLinecap="round" strokeDasharray="2 9" />
-          <circle cx={200} cy={75} r={9} fill={palette.ink} opacity={0.6} />
+          <path d="M20 32 C90 32, 120 75, 192 75" stroke={palette.violet} strokeWidth={7} fill="none" strokeLinecap="round" />
+          <path d="M20 32 C90 32, 120 75, 192 75" stroke={INK} strokeWidth={1.2} fill="none" strokeLinecap="round" />
+          <path d="M20 118 C90 118, 120 75, 192 75" stroke={palette.blue} strokeWidth={6} fill="none" strokeLinecap="round" strokeDasharray="3 9" />
+          <circle cx={200} cy={75} r={10} fill={palette.amber} stroke={INK} strokeWidth={1.6} />
+          <text x={22} y={24} className="iso-mono" fontSize={10} fontWeight={700} fill={INK}>dense</text>
+          <text x={22} y={140} className="iso-mono" fontSize={10} fontWeight={700} fill={INK}>sparse</text>
         </g>
       )
     case 'rerank':
-      return <g>{[0, 1, 2, 3].map((i) => <Box key={i} x={40} y={22 + i * 28} z={z} w={150 - i * 30} d={18} h={8 + (3 - i) * 4} t={i === 0 ? 'violet' : 'paper'} />)}</g>
+      return <g>{[0, 1, 2, 3].map((i) => <Prism key={i} className={`rr-slab rr-slab-${i}`} x={36} y={20 + i * 28} z={z} w={156 - i * 26} d={18} h={8 + (3 - i) * 4} t={i === 0 ? 'mint' : 'paper'} sw={1.5} />)}</g>
     case 'reason':
-      return <g><Cylinder cx={cx - 20} cy={cy} z={z} r={30} h={26} t="slate" rings={1} /><Box x={cx + 40} y={cy - 20} z={z} w={34} d={34} h={22} t="coral" /></g>
+      return <g transform={at(cx, cy, z)}><g transform="scale(0.62)"><ModelModule kind="reason" title="reasoning" t="slate" size={84} h={30} /></g></g>
     case 'policy':
-      return <g transform={`translate(${P(cx, cy, z)[0]} ${P(cx, cy, z)[1]}) scale(0.7)`}><Gate t="blue" barTone="red" /></g>
+      return <g transform={at(cx, cy, z)}><g transform="scale(0.62)"><ComplianceGate state="hold" policy={false} /></g></g>
     case 'guard':
-      return <g><Box x={cx - 24} y={cy - 24} z={z} w={48} d={48} h={30} t="coral" /><g transform={`translate(${P(cx, cy, z + 30)[0]} ${P(cx, cy, z + 30)[1] - 14})`}><path d="M0 -12 L10 -7 L10 3 Q10 10 0 14 Q-10 10 -10 3 L-10 -7 Z" fill="#fff" stroke={palette.coral} strokeWidth={1.5} /></g></g>
+      return <g transform={at(cx, cy, z)}><g transform="scale(0.62)"><ModelModule kind="guard" title="qwen3guard" t="mint" size={84} h={30} /></g></g>
     case 'decision':
-      return <g transform={`translate(${P(cx - 25, cy - 39, z)[0]} ${P(cx - 25, cy - 39, z)[1]})`}><Receipt t="mint" /></g>
+      return (
+        <g>
+          <Prism x={cx - 40} y={cy - 30} z={z} w={80} d={60} h={6} t="mint" sw={1.6} />
+          <g transform={topPlane(cx - 40, cy - 30, z + 6)}>
+            {[0, 1, 2].map((i) => <rect key={i} x={8} y={10 + i * 12} width={52 - i * 10} height={4} rx={2} fill={INK} opacity={0.45} />)}
+          </g>
+          <g transform={at(cx + 30, cy, z + 26)}><Token kind="check" /></g>
+        </g>
+      )
   }
   return null
 }
@@ -108,8 +133,7 @@ export function Ch05Retrieval() {
           </div>
 
           <div className="scene stack-scene">
-            <svg viewBox="0 0 800 720" role="img" aria-label="Eight stacked processing layers: tender ingestion, BGE-M3 embeddings, hybrid retrieval, Qwen3 Reranker, grounded reasoning, procurement policy engine, Qwen3Guard and evidence-backed recommendation">
-              <IsoDefs id="s" />
+            <IsoScene w={800} h={820} grid={false} camera="ch5" label="Eight stacked processing layers: tender ingestion, BGE-M3 embeddings, hybrid retrieval, Qwen3 Reranker, grounded reasoning, procurement policy engine, Qwen3Guard and evidence-backed recommendation">
               <g transform={`translate(${ORIGIN.x} ${ORIGIN.y})`}>
                 <g className="sie-spine">
                   {stackLayers.map((l, i) => (l.owner === 'superlinked' || l.owner === 'groq' || l.id === 'ingest') && (
@@ -125,11 +149,11 @@ export function Ch05Retrieval() {
                   const on = i === active
                   const rc = P(SW, 0, z + 10)
                   return (
-                    <g key={l.id} className={`slab-${l.id}`}>
-                      <g className={`hot slab ${on ? 'on' : ''}`} role="button" tabIndex={0} aria-label={`Layer ${l.index}: ${l.title}`} aria-pressed={on} onClick={() => select(i)} onKeyDown={(e) => e.key === 'Enter' && select(i)}>
-                        {i === N - 1 && <Shadow w={SW} d={SD} spread={16} />}
-                        <Box w={SW} d={SD} h={10} z={z} t={LAYER_TONE[l.id]} topFill={on ? '#ffffff' : undefined} sw={on ? 2 : 1} />
-                        <LayerProps id={l.id} z={z + 10} />
+                    <g key={l.id} className={`slab-${l.id}`} data-focus={`ch5-${l.id}`}>
+                      <g className={`hot slab ${on ? 'on' : ''}`} role="button" tabIndex={0} aria-label={`Layer ${l.index}: ${l.title}`} aria-pressed={on} data-cue={`ch5-layer-${l.id}`} onClick={() => select(i)} onKeyDown={(e) => e.key === 'Enter' && select(i)}>
+                        {i === N - 1 && <Shadow w={SW} d={SD} spread={16} round />}
+                        <RoundBlock w={SW} d={SD} h={12} z={z} r={16} t={LAYER_TONE[l.id]} topFill={on ? '#ffffff' : undefined} sw={on ? 2.8 : 2} />
+                        <LayerProps id={l.id} z={z + 12} />
                       </g>
                       <g className="slab-lbl" onClick={() => select(i)}>
                         <line x1={rc[0] + 6} y1={rc[1]} x2={rc[0] + 56} y2={rc[1]} stroke={palette.slate} strokeOpacity={0.5} strokeDasharray="2 3" />
@@ -141,11 +165,11 @@ export function Ch05Retrieval() {
                 })}
                 <g transform={`translate(${P(SW / 2, SD / 2, zOf(N - 1) + 12)[0]} ${P(SW / 2, SD / 2, zOf(N - 1) + 12)[1]})`}>
                   <g className="stack-packet">
-                    <polygon points="0,-9 16,0 0,9 -16,0" fill={palette.coral} stroke="#fff" strokeWidth={2} />
+                    <Token kind="evidence" />
                   </g>
                 </g>
               </g>
-            </svg>
+            </IsoScene>
           </div>
 
           <aside className="explorer" aria-live="polite">

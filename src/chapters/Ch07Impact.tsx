@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ExternalLink, RotateCcw, Lock } from 'lucide-react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, inr, signedInr } from '../components/ui'
-import { AgentStation, Box, Cylinder, Engine, Gate, IsoDefs, P, Receipt, Shadow, Stack, ChatObj, WaveObj, SpreadsheetObj, palette } from '../iso/iso'
+import { IsoScene, IsoDefs, Prism, RoundBlock, Plate, Cyl, Shadow, Flow, Pill, Note, Workstation, SupervisorTower, SuperlinkedEngine, ComplianceGate, ApprovalConsole, PdfQuote, Spreadsheet, Phone, VoiceDevice, P, palette, curveD, type Role } from '../components/isometric'
 import { calculate, calculatorDefaults, calculatorFields, customers, impacts, revenue, revenueNote, type CalculatorInputs } from '../data/business'
 import { benchmarkById } from '../data/benchmarks'
 import { submissionLinks } from '../data/submission'
@@ -66,28 +66,28 @@ function EvidenceAndImpact() {
         <div className="impact-grid">
           <div className="impact-cmp">
             <svg viewBox="0 0 760 300" role="img" aria-label="Left: departmental handoffs in a line with waiting indicators. Right: four agents around a supervisor on a shared Superlinked layer.">
-              <IsoDefs id="i" />
+              <IsoDefs />
               <g className="cmp-trad">
                 {Array.from({ length: 5 }, (_, i) => {
                   const [x, y] = P(i * 70, 0)
                   return (
                     <g key={i} transform={`translate(${60 + x} ${70 + y})`}>
-                      <Box x={-18} y={-18} w={36} d={36} h={22} t="neutral" />
-                      <g transform="translate(0 -40)"><Cylinder r={7} h={5} t="amber" /></g>
+                      <g transform="scale(0.36)"><Workstation role={(['validation', 'rfi', 'technical', 'financial', 'approval'] as Role[])[i]} human /></g>
+                      <g transform="translate(26 -30)"><Cyl r={7} h={5} t="amber" /><circle cy={-16} r={8} fill="#fff" stroke="#202536" strokeWidth={1.5} /><path d="M0 -21 V-16 L3 -14" stroke="#202536" strokeWidth={1.4} fill="none" /></g>
                     </g>
                   )
                 })}
                 <text x={60} y={290} className="svg-label strong small">Departmental handoffs</text>
               </g>
-              <g className="cmp-agent" transform="translate(560 150)">
-                <Box x={-110} y={-110} w={220} d={220} h={8} t="coral" />
-                {[[-60, -60], [60, -60], [-60, 60], [60, 60]].map(([x, y], i) => {
-                  const [a, b] = P(x, y, 8)
-                  return <g key={i} transform={`translate(${a} ${b}) scale(0.55)`}><AgentStation /></g>
+              <g transform="translate(560 150)"><g className="cmp-agent">
+                <Plate x={-110} y={-110} w={220} d={220} h={10} r={24} t="#FCD9CF" />
+                {([[-60, -60, 'validation'], [60, -60, 'rfi'], [-60, 60, 'technical'], [60, 60, 'financial']] as const).map(([x, y, r], i) => {
+                  const [a, b] = P(x, y, 10)
+                  return <g key={i} transform={`translate(${a} ${b}) scale(0.42)`}><Workstation role={r} status="done" /></g>
                 })}
-                <g transform={`translate(0 ${P(0, 0, 8)[1]})`}><Box x={-16} y={-16} w={32} d={32} h={30} t="blue" /></g>
+                <g transform={`translate(0 ${P(0, 0, 10)[1]}) scale(0.4)`}><SupervisorTower /></g>
                 <text x={-100} y={140} className="svg-label strong small">Coordinated agents on Superlinked SIE</text>
-              </g>
+              </g></g>
             </svg>
           </div>
           <div>
@@ -188,17 +188,17 @@ function Calculator() {
 function CustomerIll({ id }: { id: string }) {
   switch (id) {
     case 'mfg':
-      return <g><Box x={-40} y={-30} w={80} d={60} h={34} t="sand" />{[0, 1, 2].map((i) => <Box key={i} x={-40 + i * 27} y={-30} z={34} w={27} d={60} h={12} t="neutral" />)}<Cylinder cx={30} cy={-20} z={46} r={7} h={30} t="coral" /></g>
+      return <g><Prism x={-40} y={-30} w={80} d={60} h={34} t="sand" />{[0, 1, 2].map((i) => <Prism key={i} x={-40 + i * 27} y={-30} z={34} w={27} d={60} h={12} t="neutral" />)}<Cyl cx={30} cy={-20} z={46} r={7} h={30} t="coral" /></g>
     case 'infra':
-      return <g><Box x={-36} y={-6} w={46} d={40} h={40} t="neutral" /><Box x={20} y={-30} w={10} d={10} h={100} t="amber" /><Box x={-40} y={-30} w={80} d={8} h={8} z={100} t="amber" /></g>
+      return <g><Prism x={-36} y={-6} w={46} d={40} h={40} t="neutral" /><Prism x={20} y={-30} w={10} d={10} h={100} t="amber" /><Prism x={-40} y={-30} w={80} d={8} h={8} z={100} t="amber" /></g>
     case 'auto':
-      return <g>{[0, 1, 2].map((i) => <Cylinder key={i} cx={-20} cy={10} z={i * 12} r={16} h={10} t="slate" />)}<Box x={10} y={-30} w={34} d={34} h={28} t="sand" /><Box x={10} y={-30} w={34} d={34} h={20} z={28} t="sand" /></g>
+      return <g>{[0, 1, 2].map((i) => <Cyl key={i} cx={-20} cy={10} z={i * 12} r={16} h={10} t="slate" />)}<Prism x={10} y={-30} w={34} d={34} h={28} t="sand" /><Prism x={10} y={-30} w={34} d={34} h={20} z={28} t="sand" /></g>
     case 'elec':
-      return <g><Box x={-34} y={-26} w={68} d={52} h={40} t="blue" />{[-18, 0, 18].map((x) => <Cylinder key={x} cx={x} cy={0} z={40} r={5} h={24} t="paper" rings={2} />)}</g>
+      return <g><Prism x={-34} y={-26} w={68} d={52} h={40} t="blue" />{[-18, 0, 18].map((x) => <Cyl key={x} cx={x} cy={0} z={40} r={5} h={24} t="paper" rings={2} />)}</g>
     case 'sme':
-      return <g><Box x={-30} y={-24} w={60} d={48} h={30} t="mint" /><Box x={-30} y={-24} w={60} d={48} h={10} z={30} t="paper" /><Box x={36} y={0} w={24} d={24} h={18} t="sand" /></g>
+      return <g><Prism x={-30} y={-24} w={60} d={48} h={30} t="mint" /><Prism x={-30} y={-24} w={60} d={48} h={10} z={30} t="paper" /><Prism x={36} y={0} w={24} d={24} h={18} t="sand" /></g>
     case 'ent':
-      return <g><Box x={-24} y={-24} w={48} d={48} h={100} t="violet" />{[0, 1, 2, 3, 4].map((i) => <Box key={i} x={-24} y={-24} z={18 + i * 18} w={48} d={48} h={2} t="paper" />)}</g>
+      return <g><Prism x={-24} y={-24} w={48} d={48} h={100} t="violet" />{[0, 1, 2, 3, 4].map((i) => <Prism key={i} x={-24} y={-24} z={18 + i * 18} w={48} d={48} h={2} t="paper" />)}</g>
   }
   return null
 }
@@ -218,7 +218,7 @@ function CustomersRevenue() {
           <div className="custs">
             {customers.map((c) => (
               <div className="cust" key={c.id}>
-                <svg viewBox="-80 -130 160 170" aria-hidden><IsoDefs id={c.id} /><Shadow x={-40} y={-30} w={80} d={60} /><CustomerIll id={c.id} /></svg>
+                <svg viewBox="-80 -130 160 170" aria-hidden><IsoDefs /><Shadow x={-40} y={-30} w={80} d={60} /><CustomerIll id={c.id} /></svg>
                 <span>{c.label}</span>
               </div>
             ))}
@@ -229,11 +229,11 @@ function CustomersRevenue() {
           <h3 className="subhead">Three proposed revenue streams.</h3>
           <div className="rev">
             <svg viewBox="-170 -200 340 260" className="rev-ill" aria-hidden>
-              <IsoDefs id="rv" />
+              <IsoDefs />
               <Shadow x={-110} y={-110} w={220} d={220} />
-              <g className="tier"><Box x={-110} y={-110} w={220} d={220} h={18} t="blue" /></g>
-              <g className="tier"><Box x={-80} y={-80} w={160} d={160} h={18} z={34} t="violet" /></g>
-              <g className="tier"><Box x={-50} y={-50} w={100} d={100} h={18} z={68} t="coral" /></g>
+              <g className="tier"><RoundBlock x={-110} y={-110} w={220} d={220} h={18} r={20} t="blue" /></g>
+              <g className="tier"><RoundBlock x={-80} y={-80} w={160} d={160} h={18} z={34} r={18} t="violet" /></g>
+              <g className="tier"><RoundBlock x={-50} y={-50} w={100} d={100} h={18} z={68} r={14} t="coral" /></g>
             </svg>
             <ol className="rev-list">
               {revenue.map((r, i) => (
@@ -251,48 +251,51 @@ function CustomersRevenue() {
 /* ── Screen D: final architecture reveal ──────────────────────────────── */
 
 const CHAIN = [
-  { id: 'inputs', label: 'Supplier inputs', x: 90, y: 230 },
-  { id: 'sie', label: 'Superlinked intelligence', x: 300, y: 300 },
-  { id: 'agents', label: 'Specialized agents', x: 520, y: 220 },
-  { id: 'sup', label: 'Procurement supervisor', x: 700, y: 330 },
-  { id: 'policy', label: 'Policy validation', x: 860, y: 250 },
-  { id: 'human', label: 'Human approval', x: 1010, y: 330 },
-  { id: 'rec', label: 'Purchasing recommendation', x: 1150, y: 250 },
+  { id: 'inputs', label: 'Supplier inputs', x: 120, y: 330 },
+  { id: 'sie', label: 'Superlinked SIE', x: 340, y: 340 },
+  { id: 'agents', label: 'Specialized agents', x: 590, y: 250 },
+  { id: 'sup', label: 'Procurement supervisor', x: 780, y: 360 },
+  { id: 'policy', label: 'Policy validation', x: 940, y: 260 },
+  { id: 'human', label: 'Human approval', x: 1080, y: 370 },
+  { id: 'rec', label: 'Purchasing recommendation', x: 1160, y: 190 },
 ]
 
 function FinalReveal() {
   const build: Build = (tl, q) => {
-    tl.from(q('.fr-link'), { strokeDashoffset: 1400, duration: 2.4, ease: 'none' }, 0.2)
+    tl.from(q('.fr-link'), { opacity: 0, duration: 1.2 }, 0.4)
     CHAIN.forEach((c, i) => {
-      tl.from(q(`.fr-${c.id}`), { opacity: 0, y: -50, duration: 0.5, ease: 'back.out(1.5)' }, 0.2 + i * 0.33)
+      tl.from(q(`.fr-${c.id}`), { opacity: 0, y: -40, duration: 0.5, ease: 'power3.out' }, 0.2 + i * 0.33)
       tl.from(q(`.frl-${c.id}`), { opacity: 0, duration: 0.3 }, 0.4 + i * 0.33)
     })
     tl.from(q('.closing > *'), { opacity: 0, y: 20, stagger: 0.12, duration: 0.5 }, 2.6)
     tl.to({}, { duration: 0.4 })
   }
-  const d = CHAIN.map((c, i) => `${i ? 'L' : 'M'} ${c.x} ${c.y + 20}`).join(' ')
   return (
     <Screen hold={0.6} build={build} className="ch7d" label="Chapter 07 final architecture and submission">
       <div className="ch-layout final">
         <div className="scene final-scene">
-          <svg viewBox="0 0 1260 440" role="img" aria-label="The complete BidTrust ecosystem: supplier inputs, Superlinked intelligence, specialized agents, procurement supervisor, policy validation, human approval and purchasing recommendation">
-            <IsoDefs id="f" />
-            <path className="fr-link" d={d} fill="none" stroke={palette.coral} strokeWidth={2.5} strokeDasharray="1400" strokeDashoffset={0} strokeOpacity={0.6} />
+          <IsoScene w={1260} h={520} gridOrigin={[640, 300]} camera="ch7" label="The complete BidTrust ecosystem: supplier inputs, Superlinked SIE, specialized agents, procurement supervisor, policy validation, human approval and purchasing recommendation">
+            <g className="fr-link">
+              {CHAIN.slice(0, -1).map((c, i) => {
+                const n = CHAIN[i + 1]
+                return <Flow key={c.id} d={curveD({ x: c.x + 50, y: c.y + 10 }, { x: n.x - 50, y: n.y + 10 }, 0.5)} state={i === 0 ? 'active' : i < 4 ? 'active' : 'done'} color={i < 2 ? palette.coral : palette.blue} />
+              })}
+            </g>
             {CHAIN.map((c) => (
-              <g key={c.id} transform={`translate(${c.x} ${c.y})`}>
+              <g key={c.id} transform={`translate(${c.x} ${c.y})`} data-focus={`ch7-${c.id}`}>
                 <g className={`fr-${c.id}`}>
-                  {c.id === 'inputs' && <g><g transform="translate(-30 -10)"><Stack n={3} w={40} d={52} accent={palette.coral} /></g><g transform="translate(30 10) scale(0.7)"><SpreadsheetObj /></g><g transform="translate(-10 50) scale(0.6)"><ChatObj /></g><g transform="translate(40 -40) scale(0.55)"><WaveObj /></g></g>}
-                  {c.id === 'sie' && <Engine scale={0.7} />}
-                  {c.id === 'agents' && [[-40, -40], [40, -40], [-40, 40], [40, 40]].map(([x, y], i) => { const [a, b] = P(x, y); return <g key={i} transform={`translate(${a} ${b}) scale(0.5)`}><AgentStation /></g> })}
-                  {c.id === 'sup' && <g><Shadow x={-36} y={-36} w={72} d={72} /><Box x={-36} y={-36} w={72} d={72} h={12} t="blue" /><Box x={-22} y={-22} w={44} d={44} h={34} z={12} t="ink" /><Cylinder r={12} h={16} z={46} t="blue" /></g>}
-                  {c.id === 'policy' && <g transform="scale(0.8)"><Gate t="blue" barTone="red" /></g>}
-                  {c.id === 'human' && <g transform="scale(0.8)"><Gate t="amber" barTone="amber" /></g>}
-                  {c.id === 'rec' && <g transform="translate(-25 -40)"><Shadow w={50} d={78} /><Receipt t="mint" /></g>}
+                  {c.id === 'inputs' && <g><Shadow x={-90} y={-90} w={180} d={180} spread={6} round /><Plate x={-90} y={-90} w={180} d={180} h={8} r={20} t="cream" /><g transform={`translate(${P(-38, -38, 8)[0]} ${P(-38, -38, 8)[1]}) scale(0.55)`}><PdfQuote /></g><g transform={`translate(${P(38, -38, 8)[0]} ${P(38, -38, 8)[1]}) scale(0.5)`}><Phone /></g><g transform={`translate(${P(-38, 38, 8)[0]} ${P(-38, 38, 8)[1]}) scale(0.55)`}><Spreadsheet /></g><g transform={`translate(${P(38, 38, 8)[0]} ${P(38, 38, 8)[1]}) scale(0.5)`}><VoiceDevice /></g></g>}
+                  {c.id === 'sie' && <g transform="scale(0.68)"><SuperlinkedEngine state="output" /></g>}
+                  {c.id === 'agents' && <g><Shadow x={-110} y={-110} w={220} d={220} spread={6} round /><Plate x={-110} y={-110} w={220} d={220} h={8} r={22} t="#E4EBFC" />{([[-52, -52, 'validation'], [52, -52, 'rfi'], [-52, 52, 'technical'], [52, 52, 'financial']] as const).map(([x, y, r]) => { const [a, b] = P(x, y, 8); return <g key={r} transform={`translate(${a} ${b}) scale(0.5)`}><Workstation role={r} status="done" /></g> })}</g>}
+                  {c.id === 'sup' && <g transform="scale(0.8)"><SupervisorTower /></g>}
+                  {c.id === 'policy' && <g transform="scale(0.72)"><ComplianceGate state="pass" /></g>}
+                  {c.id === 'human' && <g transform="scale(0.72)"><ApprovalConsole approved /></g>}
+                  {c.id === 'rec' && <Note x={-70} y={-50} w={150} title="recommendation" tone="mint" hl={0} lines={['evidence-backed', 'human-approved']} />}
                 </g>
-                <text className={`frl-${c.id} svg-label strong small`} x={0} y={c.y < 260 ? 110 : 80} textAnchor="middle">{c.label}</text>
+                <g className={`frl-${c.id}`}><Pill x={0} y={c.id === 'rec' ? 56 : c.id === 'sie' ? 108 : 96} text={c.label} tone={c.id === 'sie' ? 'coral' : 'paper'} size={10.5} bold /></g>
               </g>
             ))}
-          </svg>
+          </IsoScene>
         </div>
         <div className="closing">
           <div className="submission">
