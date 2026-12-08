@@ -9,7 +9,7 @@
 .iso-sans { font-family: var(--f-body); }
 
 /* Camera wrapper (Judge Mode transforms this element). */
-.iso-camera { position: relative; width: 100%; height: 100%; min-height: 0; flex: 1; display: flex; align-items: center; justify-content: center; transform-origin: 50% 50%; transition: transform 1.1s cubic-bezier(.45, 0, .2, 1); will-change: transform; }
+.iso-camera { position: relative; width: 100%; height: 100%; min-height: 0; flex: 1; display: flex; align-items: center; justify-content: center; transform-origin: 50% 50%; transition: transform calc(1.1s / var(--judge-rate, 1)) cubic-bezier(.45, 0, .2, 1); will-change: transform; }
 .iso-camera > svg { width: 100%; height: 100%; max-height: 100%; overflow: visible; }
 .scene > .iso-camera { flex: 1; }
 .layout-vertical .iso-camera, .layout-static .iso-camera { height: auto; }
@@ -130,3 +130,9 @@
 @media (max-width: 1023.98px) { .layout-vertical .scene:has(> .iso-camera)::before { content: 'Swipe to explore ›'; position: sticky; left: 0; align-self: flex-start; font: 500 .7rem var(--f-mono); color: var(--slate); white-space: nowrap; margin-right: -120px; z-index: 1; } }
 .app:has(.judge-bar) .inspector { bottom: calc(var(--bot-h) + 132px); max-height: calc(100vh - var(--hud-h) - var(--bot-h) - 160px); }
 .is-offscreen, .is-offscreen * { animation-play-state: paused !important; }
+
+/* Playback speed selector */
+.jb-speed { position: relative; flex: none; display: inline-flex; }
+.jb-speed select { appearance: none; -webkit-appearance: none; height: 34px; padding: 0 22px 0 10px; border: 1.5px solid var(--ink); border-radius: 9px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23202536' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 7px center; color: var(--ink); font: 600 .78rem var(--f-mono); cursor: pointer; }
+.jb-speed select:hover { background-color: var(--amber); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
