@@ -19,7 +19,7 @@ import { WelcomeArt } from './WelcomeArt'
 
 type Status = 'off' | 'playing' | 'paused' | 'manual' | 'ended'
 
-export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const
 const SPEED_KEY = 'bt-judge-speed'
 const readSpeed = (): number => {
   try {
@@ -28,6 +28,21 @@ const readSpeed = (): number => {
   } catch { return 1 }
 }
 const fmtSpeed = (v: number) => `${v}×`
+
+/** Ambient loops (CSS keyframes and SMIL packets) follow the playback rate; other animations are untouched. */
+function applyAmbientRate(r: number) {
+  if (typeof CSSAnimation !== 'undefined') {
+    for (const a of document.getAnimations()) {
+      if (a instanceof CSSAnimation && a.playbackRate !== r) a.updatePlaybackRate(r)
+    }
+  }
+}
+function stepSmil(dt: number, r: number) {
+  if (r === 1) return
+  document.querySelectorAll<SVGSVGElement>('svg.iso-svg:not(.is-offscreen)').forEach((svg) => {
+    try { svg.setCurrentTime(Math.max(0, svg.getCurrentTime() + dt * (r - 1))) } catch { /* detached */ }
+  })
+}
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -49,7 +64,7 @@ export function JudgeMode() {
   const rate = useRef<number>(speed)
 
   const audio = useRef<HTMLAudioElement | null>(null)
-  const st = useRef({ status: 'off' as Status, seg: -1, virtual: false, vLocal: 0, last: 0, focus: undefined as string | null | undefined, cursor: undefined as string | null | undefined, fired: new Set<string>(), uiAt: 0 })
+  const st = useRef({ status: 'off' as Status, seg: -1, virtual: false, vLocal: 0, last: 0, focus: undefined as string | null | undefined, cursor: undefined as string | null | undefined, fired: new Set<string>(), uiAt: 0, animAt: 0, animRate: 1 })
   const cursorEl = useRef<HTMLDivElement>(null)
   const cur = useRef({ x: -100, y: -100, fromX: 0, fromY: 0, k: 1, visible: false, pendingClick: null as null | { id: string; wait: number } })
 
@@ -157,6 +172,8 @@ export function JudgeMode() {
     unfreezeCameras()
     clearFocus()
     cur.current.visible = false
+    applyAmbientRate(1)
+    st.current.animRate = 1
     setS('off')
   }, [])
 
@@ -280,7 +297,16 @@ export function JudgeMode() {
         } else el.classList.remove('on')
       }
 
-      // 5. UI at ~8 Hz
+      // 5. ambient loops follow the rate while playing, and return to 1× otherwise
+      const ambient = playing ? rate.current : 1
+      if (playing) stepSmil(dt, ambient)
+      if (ts - s.animAt > 250 || s.animRate !== ambient) {
+        s.animAt = ts
+        s.animRate = ambient
+        applyAmbientRate(ambient)
+      }
+
+      // 6. UI at ~8 Hz
       if (ts - s.uiAt > 120) {
         s.uiAt = ts
         setUi({ t: seg.start + Math.min(local, seg.dur), caption: captionAt(seg, local), chapter: seg.chapter })
