@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ExternalLink, RotateCcw, Lock } from 'lucide-react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, inr, signedInr } from '../components/ui'
-import { IsoScene, IsoDefs, Prism, RoundBlock, Plate, Cyl, Shadow, Flow, Pill, Note, Workstation, SupervisorTower, SuperlinkedEngine, ComplianceGate, ApprovalConsole, PdfQuote, Spreadsheet, Phone, VoiceDevice, P, palette, curveD, type Role } from '../components/isometric'
+import { FitSvg, IsoScene, IsoDefs, Prism, RoundBlock, Plate, Cyl, Shadow, Flow, Pill, Note, Workstation, SupervisorTower, SuperlinkedEngine, ComplianceGate, ApprovalConsole, PdfQuote, Spreadsheet, Phone, VoiceDevice, P, palette, curveD, type Role } from '../components/isometric'
 import { calculate, calculatorDefaults, calculatorFields, customers, impacts, revenue, revenueNote, type CalculatorInputs } from '../data/business'
 import { benchmarkById } from '../data/benchmarks'
 import { submissionLinks } from '../data/submission'
@@ -65,7 +65,7 @@ function EvidenceAndImpact() {
         </div>
         <div className="impact-grid">
           <div className="impact-cmp">
-            <svg viewBox="0 0 760 300" role="img" aria-label="Left: departmental handoffs in a line with waiting indicators. Right: four agents around a supervisor on a shared Superlinked layer.">
+            <FitSvg viewBox="0 0 760 300" role="img" aria-label="Left: departmental handoffs in a line with waiting indicators. Right: four agents around a supervisor on a shared Superlinked layer.">
               <IsoDefs />
               <g className="cmp-trad">
                 {Array.from({ length: 5 }, (_, i) => {
@@ -88,7 +88,7 @@ function EvidenceAndImpact() {
                 <g transform={`translate(0 ${P(0, 0, 10)[1]}) scale(0.4)`}><SupervisorTower /></g>
                 <text x={-100} y={140} className="svg-label strong small">Coordinated agents on Superlinked SIE</text>
               </g></g>
-            </svg>
+            </FitSvg>
           </div>
           <div>
             <h3 className="subhead small-sub">What BidTrust aims to change</h3>
@@ -218,7 +218,7 @@ function CustomersRevenue() {
           <div className="custs">
             {customers.map((c) => (
               <div className="cust" key={c.id}>
-                <svg viewBox="-80 -130 160 170" aria-hidden><IsoDefs /><Shadow x={-40} y={-30} w={80} d={60} /><CustomerIll id={c.id} /></svg>
+                <FitSvg viewBox="-80 -130 160 170" aria-hidden><IsoDefs /><Shadow x={-40} y={-30} w={80} d={60} /><CustomerIll id={c.id} /></FitSvg>
                 <span>{c.label}</span>
               </div>
             ))}
@@ -228,13 +228,13 @@ function CustomersRevenue() {
           <div className="kicker"><span>Proposed revenue model</span></div>
           <h3 className="subhead">Three proposed revenue streams.</h3>
           <div className="rev">
-            <svg viewBox="-170 -200 340 260" className="rev-ill" aria-hidden>
+            <FitSvg viewBox="-170 -200 340 260" className="rev-ill" aria-hidden>
               <IsoDefs />
               <Shadow x={-110} y={-110} w={220} d={220} />
               <g className="tier"><RoundBlock x={-110} y={-110} w={220} d={220} h={18} r={20} t="blue" /></g>
               <g className="tier"><RoundBlock x={-80} y={-80} w={160} d={160} h={18} z={34} r={18} t="violet" /></g>
               <g className="tier"><RoundBlock x={-50} y={-50} w={100} d={100} h={18} z={68} r={14} t="coral" /></g>
-            </svg>
+            </FitSvg>
             <ol className="rev-list">
               {revenue.map((r, i) => (
                 <li className={`rev-item t${i}`} key={r.title}><span className="mono">{String(i + 1).padStart(2, '0')}</span><div><b>{r.title}</b><p className="small">{r.body}</p></div></li>

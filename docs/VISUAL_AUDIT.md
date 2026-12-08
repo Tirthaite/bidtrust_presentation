@@ -62,3 +62,58 @@ The production bundle is 591 kB JS (191 kB gzip) and 92 kB CSS. Narration is 14 
 - In the exploded Chapter 05 stack, the props on the lower slabs are partly covered by the slabs above. The layer explorer shows each layer's detail.
 - Seeking inside a narration file needs HTTP range support. Vercel provides it. When a host does not, Judge Mode keeps the visuals on a virtual clock for the rest of that segment (verified in the test harness, which has no range support).
 - Caption timing within a segment is proportional to sentence length over the real audio duration. It is not word-level alignment.
+
+---
+
+# Layout audit: clipping, overflow and the fixed bars
+
+Run with `scripts/visual/layout-audit.mjs` (headless Chromium against `dist/`). For every screen, at 1920×1080, 1440×900, 1366×768, 1280×720, 1024×700, 768×1024 and 390×844, it checks the start and end of the screen plus every expandable or interactive state (cases open, Expand sections open, inspectors, all eight Chapter 05 layers in Engineering view, each Chapter 04 input format, the clarification path, the approved purchase order). It reports:
+
+- content under the header or the bottom nav (measured against the bars' real rectangles)
+- content wider than its stage, or cut off inside a scroll region
+- scroll regions that sit under a bar
+- illustration content outside its SVG frame
+- the bottom nav being covered
+- page-level horizontal overflow on narrow screens
+
+## Result
+
+| | Findings | Notes |
+|---|---|---|
+| Before | 184 layout findings (160 under the bottom nav, 24 under the header), 6 illustrations clipped or overflowing, 3 controls behind the nav that could not be clicked | Worst at 1024–1366 px wide and ≤ 768 px high |
+| After | 0 | All seven sizes, all states |
+
+Examples of what was wrong before (`docs/audit/layout/before-*.jpg`): at 1366×768 the Supervisor entry and the last agent in Chapter 03 sat behind the bottom nav and could not be clicked; opening a case in Chapter 02 or expanding all measurements in Chapter 05 pushed content 117–179 px under the nav or header with no way to scroll to it; the hero scene drew 86 SVG units outside its frame, toward the headline column. After: `after-*.jpg`.
+
+## Root causes and the architecture that replaced them
+
+1. **The stage was a fixed 100vh box with `overflow: hidden` above it.** Anything taller than the space between the two bars was cut off and unreachable. Fix: the stage is now a flex column whose padding is the measured safe area. Each column that holds text or cards is a scroll region bounded by that box (`styles/base.css`, "Scroll regions"). Grids use a single `minmax(0, 1fr)` row, so columns are constrained to the available height and scroll on their own, while headers, illustrations and both bars stay put.
+2. **Bar sizes were constants repeated in several rules.** `layout/safeArea.ts` now measures the real header and bottom-nav heights (including the device bottom inset) and publishes `--hud-h`, `--bot-h`, `--app-h` and `--avail-h`. A `ResizeObserver` and resize/orientation listeners keep them current. Stage, scroll regions, inspector, player and native scroll padding all use these.
+3. **Illustrations could draw outside their own viewBox.** `IsoScene` (and `FitSvg` for plain SVGs) measure the drawn content once on mount and grow the viewBox to include it, so nothing is clipped by its frame or spills over neighbouring text. Tooltips are positioned from the rendered element instead of hard-coded viewBox coordinates, so they stay correct.
+4. **Centred overflow lost its top.** Columns are now constrained to the row height, so a tall column starts at the top and scrolls instead of being centred and cut off.
+5. **Fixed blocks could shrink or be pushed.** Headers, stage bars and the closing row are `flex: none`; only the scene or the scroll region absorbs height.
+
+## Interaction
+
+- **Inner scrolling never navigates chapters by accident** (`layout/scrollGuard.ts`). A wheel gesture that began scrolling a column stays with that column until the user pauses, so trackpad inertia cannot leak into the horizontal track. A new gesture at the end of a column chains as usual, so the page is never trapped. Touch devices use `overscroll-behavior: contain`.
+- **Scroll hints.** A soft fade appears on the edge of any column that has more content in that direction.
+- **Opened content reveals itself** (`layout/reveal.ts`): Expand sections, Chapter 02 cases, the Chapter 06 clarification path and the simulated purchase order scroll into view, clear of both bars and of the Judge Mode player. The Chapter 05 explorer returns to the top when the layer changes.
+- **Judge Mode** reveals each cursor target before moving to it, and the components above reveal what the cursor opens, so content is on screen before it is explained. Pause, seek, speed and manual takeover behave as before.
+- Short desktop windows (≤ 800 px high) use tighter spacing before resorting to scrolling.
+
+## Behaviour checks (1280×720)
+
+| Check | Result |
+|---|---|
+| `--hud-h`, `--bot-h`, `--app-h`, `--avail-h` equal the measured values; they update on resize (1280×720 → 1440×900) | Pass |
+| A continuous wheel gesture through the end of a column moves the column only (window scroll unchanged) | Pass |
+| A new gesture at the end of the column moves the chapter track | Pass |
+| Expanding the last Chapter 05 measurement leaves it inside the safe area; the bottom nav stays on top | Pass |
+| Judge Mode at the approval cue: the purchase order is fully visible above the player (`after-judge-mode-reveal-1280x720.jpg`) | Pass |
+| Judge Mode at 2×: chapters advance, cursor opens the Superlinked inspector, no page errors | Pass |
+
+## Known limits
+
+- The audit measures layout, not taste. Columns that need scrolling at ≤ 768 px high show a fade hint rather than fitting everything at once.
+- Wheel handling was tested with synthetic wheel events. Real trackpad inertia varies by device, so the 140 ms gesture gap may need tuning.
+- Chromium only. Safari and Firefox were not run.

@@ -45,6 +45,12 @@ docs/                   VISUAL_RESEARCH.md, VISUAL_AUDIT.md and their screenshot
   styles/               base.css (tokens, HUD, layout, print) and chapters.css
 ```
 
+## Layout architecture
+
+The desktop stage is exactly one viewport tall and its padding is the measured space between the header and the bottom nav. `src/layout/safeArea.ts` measures the bars and publishes `--hud-h`, `--bot-h`, `--app-h` and `--avail-h`; use these instead of hard-coded sizes. Columns that hold text or cards are scroll regions bounded by that box (see "Scroll regions" in `src/styles/base.css`). To add a screen, place its columns directly inside one of the existing grid classes (`two-col`, `three`, `two-equal`, `sim-layout`, ...) and they scroll correctly. Illustrations grow their viewBox to fit what is drawn (`IsoScene`, `FitSvg`). Content that appears on demand should call `useRevealOnOpen` / `revealInView` from `src/layout/reveal.ts`.
+
+Check layout after changes: `npm run build`, then `node scripts/visual/layout-audit.mjs` (set `PW_CORE` and `CHROME` if Playwright is not at the default path). It prints findings and exits non-zero if there are any; zero findings means nothing is hidden, clipped or covered at any tested size.
+
 ## Isometric illustration system
 
 `src/components/isometric/` holds every illustration. One world-to-screen projection (`geometry.ts`, 30° axes, light from the upper left) is shared by:

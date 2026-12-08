@@ -5,6 +5,8 @@ import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { StoreProvider, useStore, type Layout } from './state/store'
 import { nav, slugToIndex } from './state/nav'
 import { judge } from './state/judge'
+import { useSafeArea } from './layout/safeArea'
+import { installRegionHints, installScrollGuard } from './layout/scrollGuard'
 import { chapters } from './data/chapters'
 import { Hud, PresenterBar, toggleFullscreen } from './components/Hud'
 import { EvidenceDrawer, Inspector } from './components/Overlays'
@@ -35,6 +37,11 @@ function Story() {
   const storyRef = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const didDeepLink = useRef(false)
+
+  // Measured header/footer sizes feed every layout rule; inner scrolling never leaks into chapter navigation.
+  useSafeArea()
+  useEffect(() => installScrollGuard(), [])
+  useEffect(() => installRegionHints(), [layout])
 
   // Pick layout from viewport + motion preference; re-evaluate on resize.
   useLayoutEffect(() => {

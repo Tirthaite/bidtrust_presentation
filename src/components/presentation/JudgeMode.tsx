@@ -16,6 +16,7 @@ import { toggleFullscreen } from '../Hud'
 import { timeline, totalDuration, locate, sentenceAt, cueState, captionAt, chapterStart, setRealDuration, type TSeg } from './timeline'
 import { focusOn, clearFocus, freezeCameras, unfreezeCameras, scrollFor } from './camera'
 import { WelcomeArt } from './WelcomeArt'
+import { revealInView } from '../../layout/reveal'
 
 type Status = 'off' | 'playing' | 'paused' | 'manual' | 'ended'
 
@@ -253,6 +254,8 @@ export function JudgeMode() {
           const k = cur.current
           k.fromX = k.x; k.fromY = k.y; k.k = k.visible ? 0 : 1
           k.visible = !!c
+          // Expanded or lower-down content is scrolled into its region before it is explained.
+          if (c) revealInView(document.querySelector(`[data-cue="${c}"]`))
         }
         seg.cues.forEach((cue, ci) => {
           const key = `${seg.index}:${ci}`

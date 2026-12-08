@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, Expand, Segmented } from '../components/ui'
 import { IsoScene, RoundBlock, Prism, Shadow, TenderBinder, ModelModule, ComplianceGate, Token, P, palette, topPlane, INK } from '../components/isometric'
@@ -81,6 +81,8 @@ export function Ch05Retrieval() {
   const pinnedRef = useRef(false)
   pinnedRef.current = pinned
   const lastRef = useRef(0)
+  const explorerRef = useRef<HTMLElement>(null)
+  useEffect(() => { explorerRef.current?.scrollTo({ top: 0 }) }, [active])
 
   const onProgress = (p: number) => {
     if (pinnedRef.current) return
@@ -172,7 +174,7 @@ export function Ch05Retrieval() {
             </IsoScene>
           </div>
 
-          <aside className="explorer" aria-live="polite">
+          <aside className="explorer" aria-live="polite" ref={explorerRef}>
             <div className="ex-top">
               <Segmented label="Explorer view" value={mode} onChange={setMode} options={[{ value: 'business', label: 'Business view' }, { value: 'engineering', label: 'Engineering view' }]} />
               {pinned && <button type="button" className="link-btn" onClick={() => setPinned(false)}>Follow scroll</button>}
