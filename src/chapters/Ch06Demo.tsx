@@ -4,7 +4,7 @@ import { Check, Copy, RotateCcw, Play, ShieldCheck } from 'lucide-react'
 import { Screen, type Build } from '../components/Screen'
 import { ChapterHead, EvidenceTag, inr } from '../components/ui'
 import { JsonView } from '../components/JsonView'
-import { FitSvg, IsoScene, IsoDefs, Prism, RoundBlock, Footprint, Shadow, Flow, Pill, Note, Token, TenderBinder, PdfQuote, SuperlinkedEngine, Workstation, ComplianceGate, ApprovalConsole, P, palette, curveD, type Role } from '../components/isometric'
+import { textW, FitSvg, IsoScene, IsoDefs, Prism, RoundBlock, Footprint, Shadow, Flow, Pill, Note, Token, TenderBinder, PdfQuote, SuperlinkedEngine, Workstation, ComplianceGate, ApprovalConsole, P, palette, curveD, type Role } from '../components/isometric'
 import { agents } from '../data/agents'
 import { buildScenarioJson, scenario, type ScenarioSupplier } from '../data/demo'
 import { useStore } from '../state/store'
@@ -38,7 +38,7 @@ const GATE = { x: 1070, y: 330 }
 const APPROVE = { x: 1300, y: 400 }
 const TOK_END: Record<string, { x: number; y: number }> = {
   Narmada: { x: 1000, y: 230 },
-  Konkan: { x: 1160, y: 330 },
+  Konkan: { x: 1185, y: 335 },
   Deccan: { x: 1180, y: 430 },
 }
 const TOK_START = { x: 960, y: 330 }
@@ -55,9 +55,8 @@ export function Ch06Demo() {
   }
 
   const build: Build = (tl, q) => {
-    tl.from(q('.d-head > *'), { opacity: 0, y: 14, stagger: 0.08, duration: 0.4 }, 0)
     // 01 ingestion
-    tl.from(q('.d-tender, .d-sup'), { opacity: 0, y: -40, stagger: 0.1, duration: 0.5, ease: 'back.out(1.4)' }, 0.1)
+    tl.from(q('.d-tender, .d-sup'), { y: -30, stagger: 0.1, duration: 0.5, ease: 'back.out(1.4)' }, 0.1)
     ;['Narmada', 'Konkan', 'Deccan', 'tender'].forEach((k, i) => {
       const from = k === 'tender' ? TENDER : SUP_POS[k]
       const chip = q(`.dc-${k}`)
@@ -72,14 +71,14 @@ export function Ch06Demo() {
       tl.fromTo(chip, { x: 0, y: 0, opacity: 0 }, { opacity: 1, duration: 0.1 }, 1.8 + i * 0.08)
         .to(chip, { x: AG[a.id].x - ENG.x, y: AG[a.id].y - 20 - (ENG.y - 80), duration: 0.6 }, 1.85 + i * 0.08)
         .to(chip, { opacity: 0, duration: 0.1 }, 2.45 + i * 0.08)
-      tl.from(q(`.d-ag-${a.id}`), { opacity: 0.35, filter: 'saturate(0)', duration: 0.3 }, 2.3 + i * 0.08)
+      tl.from(q(`.d-ag-${a.id}`), { y: -8, duration: 0.35, ease: 'power2.out' }, 2.3 + i * 0.08)
       tl.fromTo(q(`.st-pending-${a.id}`), { opacity: 1 }, { opacity: 0, duration: 0.2 }, 2.4)
       tl.fromTo(q(`.st-processing-${a.id}`), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 2.4)
       tl.to(q(`.st-processing-${a.id}`), { opacity: 0, duration: 0.2 }, 2.9 + i * 0.15)
       tl.from(q(`.st-final-${a.id}`), { opacity: 0, duration: 0.2 }, 2.9 + i * 0.15)
     })
     // 03 comparison at compliance gate
-    tl.from(q('.d-gate'), { opacity: 0.3, duration: 0.4 }, 3.4)
+    tl.from(q('.d-gate'), { y: 12, duration: 0.4 }, 3.4)
     ;(['Narmada', 'Konkan', 'Deccan'] as const).forEach((n, i) => {
       const end = TOK_END[n]
       tl.from(q(`.tok-${n}`), { x: TOK_START.x - end.x, y: TOK_START.y - end.y, opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 3.6 + i * 0.15)
@@ -92,7 +91,7 @@ export function Ch06Demo() {
     // 05 clarification
     tl.from(q('.d-clar'), { opacity: 0, y: 20, duration: 0.4 }, 5.7)
     // 06 approval
-    tl.from(q('.d-approve'), { opacity: 0.3, filter: 'saturate(0)', duration: 0.4 }, 6.4)
+    tl.from(q('.d-approve'), { y: 14, duration: 0.45, ease: 'power3.out' }, 6.4)
     tl.from(q('.d-approve-lbl'), { opacity: 0, duration: 0.3 }, 6.6)
     // 07 output
     tl.from(q('.d-json'), { opacity: 0, y: 20, duration: 0.4 }, 7.0)
@@ -101,7 +100,7 @@ export function Ch06Demo() {
 
   return (
     <>
-      <Screen hold={1.2} build={build} onProgress={onProgress} className="ch6a" label="Chapter 06 procurement walkthrough">
+      <Screen hold={1.2} build={build} reveal=".d-head > *" onProgress={onProgress} className="ch6a" label="Chapter 06 procurement walkthrough">
         <div className="ch-layout demo-layout">
           <div className="d-head">
             <ChapterHead n="06" kicker="Experience a procurement decision" title={<>Don't just see the architecture. <em>Experience the decision.</em></>} />
@@ -163,20 +162,21 @@ export function Ch06Demo() {
                   <g className={`tok-${s.name}`}>
                     <RoundBlock x={-16} y={-16} w={32} d={32} h={16} r={8} t={s.status === 'held' ? 'red' : 'mint'} />
                     <g transform="translate(0 -22)"><Token kind={s.status === 'held' ? 'hold' : 'check'} /></g>
-                    <g transform="translate(0 -52)"><g className="tok-status">
-                      <Pill x={0} y={0} text={`${s.name} · ${statusLabel[s.status]}`} tone={s.status === 'held' ? 'red' : 'mint'} size={10} bold />
+                    {/* status sits beside its token, on the side away from the gate and the approval console */}
+                    <g transform={`translate(${s.name === 'Deccan' ? -26 : s.name === 'Konkan' ? 0 : 26} ${s.name === 'Konkan' ? -50 : -10})`}><g className="tok-status">
+                      <Pill x={0} y={0} align={s.name === 'Deccan' ? 'end' : s.name === 'Konkan' ? 'middle' : 'start'} text={`${s.name} · ${statusLabel[s.status]}`} tone={s.status === 'held' ? 'red' : 'mint'} size={10} bold />
                     </g></g>
                   </g>
                 </g>
               ))}
 
-              <g transform="translate(1110 150)" data-focus="ch6-neg"><g className="d-neg">
+              <g transform="translate(1110 128)" data-focus="ch6-neg"><g className="d-neg">
                 <Note x={0} y={0} w={190} title="Konkan · negotiated" tone="blue" hl={1} lines={[`was  ${inr(scenario.negotiation.initialInr)}`, `now  ${inr(scenario.negotiation.revisedInr)}`]} />
                 <path className="neg-old" d="M46 40 H106" stroke={palette.red} strokeWidth={2} />
                 <g className="neg-new" />
               </g></g>
-              <g transform="translate(590 300)" data-focus="ch6-clar"><g className="d-clar">
-                <Pill x={0} y={0} text="“4 or 6 sq mm?” · RFI asks supplier" tone="amber" dot size={10.5} />
+              <g data-focus="ch6-clar"><g className="d-clar">
+                <Pill x={AG.rfi.x + 78} y={AG.rfi.y - 132} anchor={{ x: AG.rfi.x + 14, y: AG.rfi.y - 58 }} text="“4 or 6 sq mm?” · RFI asks supplier" tone="amber" dot size={10.5} />
               </g></g>
 
               <g transform={`translate(${APPROVE.x} ${APPROVE.y})`} data-focus="ch6-approve">
@@ -186,7 +186,7 @@ export function Ch06Demo() {
                   <Pill x={0} y={84} text="no PO issued" tone="paper" size={9.5} />
                 </g>
               </g>
-              <g transform="translate(1250 200)" data-focus="ch6-json"><g className="d-json">
+              <g transform="translate(1262 250)" data-focus="ch6-json"><g className="d-json">
                 <Note x={0} y={0} w={150} title="{ json }" lines={['scenario: synthetic', 'approval: pending', 'commitment: false']} />
               </g></g>
 
@@ -207,10 +207,12 @@ export function Ch06Demo() {
 }
 
 function StatusPill({ cls, text, color, stroke, start }: { cls: string; text: string; color: string; stroke?: string; start?: number }) {
+  // Width follows the text, so long states ("Clarification required") are never cut off.
+  const w = Math.max(96, textW(text, 10) + 22)
   return (
     <g className={cls} style={start === 0 ? { opacity: 0 } : undefined}>
-      <rect x={-60} y={-9} width={124} height={22} rx={11} fill="#202536" />
-      <rect x={-62} y={-11} width={124} height={22} rx={11} fill={color} stroke={stroke ?? "#202536"} strokeWidth={1.6} />
+      <rect x={-w / 2 + 2} y={-9} width={w} height={22} rx={11} fill="#202536" />
+      <rect x={-w / 2} y={-11} width={w} height={22} rx={11} fill={color} stroke={stroke ?? "#202536"} strokeWidth={1.6} />
       <text x={0} y={4} textAnchor="middle" className="iso-mono" fontSize={10} fontWeight={700} fill="#202536">{text}</text>
     </g>
   )

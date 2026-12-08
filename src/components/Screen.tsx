@@ -18,6 +18,12 @@ interface ScreenProps {
    */
   hold?: number
   build?: Build
+  /**
+   * Selector for explanatory copy (headings, lists) that should be readable whenever the screen is on
+   * view. It is revealed once, the first time the screen comes into view, instead of being scrubbed:
+   * direct links, Judge Mode jumps and reverse scrolling therefore never land on half-faded text.
+   */
+  reveal?: string
   onProgress?: (p: number) => void
   className?: string
   label?: string
@@ -30,8 +36,17 @@ interface ScreenProps {
  * (mobile vertical) or jumped to its final state (reduced motion / print).
  * Animations must be authored with `from` / `fromTo` so the DOM's natural
  * state is the completed state.
+ *
+ * Visibility rule for builds: illustrated components (stations, engine, gates,
+ * modules, documents, slabs) enter with motion only, never with opacity or
+ * CSS-filter tweens. A scrubbed timeline is shown at every progress value,
+ * including 0, so any fade on a component leaves it washed out whenever a
+ * visitor arrives mid-sequence; `filter` tweens also cannot interpolate back to
+ * `none` and stay stuck. Connectors keep at least 0.4 opacity, unless the
+ * objects they join are still moving into place (then they appear on arrival).
+ * Only labels, notes, travelling tokens and such connectors may fade fully.
  */
-export function Screen({ width = 1, hold = 0, build, onProgress, className = '', label, children }: ScreenProps) {
+export function Screen({ width = 1, hold = 0, build, reveal, onProgress, className = '', label, children }: ScreenProps) {
   const wrap = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const { layout, containerTween, layoutVersion } = useStore()
@@ -54,6 +69,18 @@ export function Screen({ width = 1, hold = 0, build, onProgress, className = '',
         tl.progress(1)
         progressRef.current?.(1)
         return
+      }
+      if (reveal) {
+        const intro = gsap.from(q(reveal), { opacity: 0, y: 14, stagger: 0.07, duration: 0.45, ease: 'power2.out', paused: true })
+        const play = () => intro.play()
+        ScrollTrigger.create({
+          trigger: layout === 'horizontal' ? wrap.current : stage.current,
+          containerAnimation: layout === 'horizontal' ? containerTween.current! : undefined,
+          start: layout === 'horizontal' ? 'left 90%' : 'top 85%',
+          end: layout === 'horizontal' ? 'right left' : 'bottom top',
+          onEnter: play, onEnterBack: play, onLeave: play, onLeaveBack: () => {},
+          onRefresh: (self) => { if (self.progress > 0) intro.progress(1) },
+        })
       }
       if (layout === 'horizontal') {
         if (hold > 0) {

@@ -16,15 +16,15 @@
       ]
     },
     "02-problem": {
-      "hash": "4abebfb40546",
-      "duration": 48.768,
-      "bytes": 292608,
+      "hash": "34fdc281e0b1",
+      "duration": 47.064,
+      "bytes": 282384,
       "weights": [
         52,
         158,
         47,
         114,
-        89,
+        125,
         149,
         120,
         120
@@ -43,12 +43,12 @@
       ]
     },
     "03-target": {
-      "hash": "fa033b84cf05",
-      "duration": 12.984,
-      "bytes": 77904,
+      "hash": "67effdceab62",
+      "duration": 16.944,
+      "bytes": 101664,
       "weights": [
-        115,
-        125
+        124,
+        163
       ]
     },
     "04-multimodal": {

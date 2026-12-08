@@ -44,15 +44,22 @@ svg text, svg tspan { text-rendering: geometricPrecision; }
 @keyframes ocr { 0%, 30% { opacity: 0; } 50%, 100% { opacity: 1; } }
 
 /* Engine dimmed state (inactive but readable) */
-.sl-engine.is-dim { filter: saturate(.45); opacity: .8; }
+.sl-engine.is-dim { filter: saturate(.75); }
 
 /* Hover / inspection affordance */
-.hot { cursor: pointer; transition: filter .2s var(--ease), transform .25s var(--ease); outline: none; }
-.hot:hover, .hot.is-hover, .hot:focus-visible { filter: drop-shadow(0 0 0.5px var(--ink)) drop-shadow(0 8px 12px rgba(32, 37, 54, .2)); transform: translateY(-4px); }
+/* Hover / inspection affordance.
+   GSAP positions SVG groups through their transform attribute and writes `translate: none` inline, so
+   the lift must never touch the .hot element itself (a CSS transform there replaces the GSAP position
+   and the component jumps). The lift uses the independent `translate` property on the children, which
+   composes with their own transform attributes. */
+.hot { cursor: pointer; transition: filter .2s var(--ease); outline: none; }
+.hot > * { transition: translate .25s var(--ease); }
+.hot:hover, .hot.is-hover, .hot:focus-visible { filter: drop-shadow(0 0 0.6px var(--ink)) drop-shadow(0 8px 12px rgba(32, 37, 54, .2)); }
+.hot:hover > *, .hot.is-hover > *, .hot:focus-visible > * { translate: 0 -4px; }
 
 /* Stations: inactive stays legible */
-.station.st-idle { filter: saturate(.7); }
-.station.st-reused { filter: saturate(.8); }
+.station.st-idle { filter: saturate(.85); }
+.station.st-reused { filter: saturate(.9); }
 
 /* "Powered by" badge */
 .powered { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; box-shadow: var(--shadow-hard); font-size: .82rem; font-family: var(--f-mono); }
@@ -63,9 +70,13 @@ svg text, svg tspan { text-rendering: geometricPrecision; }
 .nb { border: 2px solid var(--ink); box-shadow: var(--shadow-hard); background: #fff; border-radius: 12px; }
 
 /* Judge Mode spotlight */
-.has-focus [data-focus] { transition: opacity .6s var(--ease), filter .6s var(--ease); }
-.has-focus [data-focus]:not(.is-focused):not(.is-focused [data-focus]) { opacity: .32; }
-.has-focus .is-focused [data-focus] { opacity: 1; }
+/* Spotlight. Only the top-level branches of a scene that do not contain the focused component are
+   eased back, and only once (nested groups are never dimmed again, so dimming cannot compound).
+   They stay recognisable: light desaturation and a small opacity step, never a fade-out. The focused
+   component gains a contact shadow and an ink edge; its connections keep animating. */
+.scene-root > * { transition: opacity .55s var(--ease), filter .55s var(--ease); }
+.has-focus .scene-root > :not(.is-focused):not(:has(.is-focused)) { opacity: .84; filter: saturate(.62); }
+.has-focus .is-focused { filter: drop-shadow(0 0 0.6px var(--ink)) drop-shadow(0 10px 14px rgba(32, 37, 54, .22)); }
 .cam-clip { overflow: hidden; border-radius: 18px; }
 
 @media (prefers-reduced-motion: reduce) {

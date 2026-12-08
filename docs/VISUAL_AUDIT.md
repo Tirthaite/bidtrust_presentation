@@ -117,3 +117,55 @@ Examples of what was wrong before (`docs/audit/layout/before-*.jpg`): at 1366×7
 - The audit measures layout, not taste. Columns that need scrolling at ≤ 768 px high show a fade hint rather than fitting everything at once.
 - Wheel handling was tested with synthetic wheel events. Real trackpad inertia varies by device, so the 140 ms gesture gap may need tuning.
 - Chromium only. Safari and Firefox were not run.
+
+---
+
+# Visibility audit: faded components, stale animation states and connectors
+
+Run with `scripts/visual/visibility-audit.mjs` (headless Chromium, 1440 × 900). For every illustrated component (stations, engine, gates, modules, documents and focus groups) it multiplies the opacity of the element and all its ancestors and reads the saturation and brightness of every CSS filter on that chain. It flags any component below 0.7 effective opacity or 0.6 saturation, and any chapter headline or intro below 0.95 opacity. It does this in:
+
+- **normal scrolling** at timeline progress 0, 0.25, 0.5, 0.75 and 1 on every screen with an illustration
+- **reverse scrolling** from the end of Chapter 07 back to each screen
+- **direct chapter links** (`#intro` … `#impact`)
+- **Judge Mode** at one spotlight cue per chapter, then **paused**, then after a **2× speed change**, then after **exit** (it also checks for leftover spotlight classes or camera transforms)
+
+| | Findings |
+|---|---|
+| Deployed site before this change | 269 (39 in resting scroll states, 50 at progress 0, 10 after reverse scrolling, 32 on direct links, 136 in Judge Mode or paused, 2 after exiting) |
+| After | 0, with 8 Judge Mode spotlights checked |
+
+Screenshots: `docs/audit/visibility/before-*.jpg` (deployed site) and `after-*.jpg`, at progress 0 / 0.5 / 1, on direct links, after reverse scrolling, in Judge Mode and after exit.
+
+## Root causes
+
+1. **`filter` tweens never returned to normal.** Several timelines used `from({ filter: 'saturate(0)' })`. GSAP cannot interpolate a filter back to `none`, and the `.hot` hover rule also put a CSS transition on `filter`. The Superlinked engine in Chapter 03 stayed fully grey at the end of the timeline, after reverse scrolling and after leaving Judge Mode. The policy gate was affected too.
+2. **Components faded in on a scrubbed timeline.** A scrubbed timeline is on screen at every progress value, including 0. Entrance tweens from opacity 0–0.35 or saturation 0–0.2 therefore showed washed-out agents (Chapter 01), stations and gates (Chapter 06), an empty retrieval stack (Chapter 05 at `#retrieval`) and invisible ecosystem pieces (Chapter 07) whenever a visitor arrived early or by link.
+3. **The spotlight compounded.** Every `[data-focus]` group outside the focus was set to 0.32 opacity, including groups nested in other dimmed groups (0.32 × 0.32 = 0.10). In Chapter 03 the agents and floor almost disappeared, and in Chapter 01 the focused agents themselves were dimmed.
+4. **Hover replaced GSAP's position.** GSAP positions SVG groups with the `transform` attribute. The hover rule set the CSS `transform` property on the same element, which overrides the attribute, so a hovered component jumped out of place.
+5. **A `from` opacity tween read an SVG attribute.** The Chapter 03 "ghost" line dots ended at 0.6 instead of 0.
+6. **Chapter copy was scrubbed.** Headings faded in on the scrubbed timeline, so direct links and Judge Mode jumps landed on half-transparent text.
+
+## Fixes
+
+- **One visibility rule for builds** (documented on `Screen`): illustrated components enter with motion only, never with opacity or filter tweens. Connectors keep at least 0.4 opacity, unless the objects they join are still moving into place. Only labels, notes and travelling tokens fade fully. Every chapter timeline follows it.
+- **Spotlight** (`styles/iso.css`): only top-level branches of a scene that do not contain the focus are eased back, once, to 0.84 opacity and 0.62 saturation. The focused component gains an ink edge and a contact shadow, and its connections keep animating.
+- **Hover** lifts the children with the independent `translate` property, which composes with their own transforms, and leaves the GSAP-positioned element alone.
+- **Copy reveal:** `Screen` has a `reveal` selector. Headings and intro lists are revealed once, the first time a screen is in view, and are never scrubbed.
+- **Idle states:** human department desks no longer carry the idle-agent styling, and idle agents use saturation 0.85.
+
+## Connectors and labels
+
+- **Chapter 03.** Connectors follow isometric lanes on the floor and meet each object at the edge of its base plate, so none run under another component and every arrowhead lands on a visible edge:
+  - the evidence bus runs from the engine port around the floor perimeter to one side of each station
+  - each supervisor link uses its own lane through the gaps between stations
+  - the outcome lanes run to the policy check and back to Financial without crossing
+  - each agent's status is merged into its name label, which removes the floating "running" pills that covered the Supervisor label
+- **Chapter 07.** The ecosystem is spaced so that no two plates overlap. Links use `linkObjects` (`isometric/geometry.ts`), which leaves from the plate side facing the target and arrives on the target's facing side with axis-aligned tangents.
+- **Chapter 06.** Status pills size to their text, so "Clarification required" is no longer cut off. The clarification note sits beside the RFI agent with a leader line instead of on top of the engine. Token labels sit on the side away from the gate and console, and the JSON and negotiation notes no longer overlap.
+
+## Procurement timeline messaging
+
+- The primary proposition everywhere is **Multiple months → Approximately 1 week**, labelled as BidTrust's projected enterprise target, not a measured production outcome. It appears in the Chapter 03 proposition, the Chapter 07 impact section, the evidence drawer, presenter notes and Judge Mode narration and captions.
+- Chapter 02 keeps the problem framing: the illustrative timeline is labelled "cycles can exceed 30 days" next to the documented several-month cases. The narration says the cycle "runs past thirty days" and keeps the twelve-month CAG case.
+- The calculator no longer derives a percentage cycle-time reduction. Its cycle lengths stay editable and are shown as your own assumptions ("35 d → 7 d" by default).
+- Regenerated narration: `02-problem` and `03-target`. A Deepgram transcription of both clips matches the new wording.

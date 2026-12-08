@@ -38,15 +38,14 @@ const packetPath = (l: Lane) => lanePath(l).replace(/ M /g, ' L ')
 export function Ch04Multimodal() {
   const { reducedMotion } = useStore()
   const build: Build = (tl, q) => {
-    tl.from(q('.ch4-copy > *'), { opacity: 0, y: 14, stagger: 0.08, duration: 0.4 }, 0)
-    tl.from(q('.mm-input'), { opacity: 0, x: -40, stagger: 0.12, duration: 0.5 }, 0.2)
-    tl.from(q('.mm-lane'), { opacity: 0.2, stagger: 0.15, duration: 0.8 }, 0.6)
-    tl.from(q('.mm-mod'), { opacity: 0.5, y: 14, stagger: 0.15, duration: 0.5 }, 1.0)
-    tl.from(q('.mm-qwen'), { opacity: 0.5, y: 16, duration: 0.6 }, 1.9)
-    tl.from(q('.mm-sem'), { opacity: 0.2, duration: 0.6 }, 2.3)
+    tl.from(q('.mm-input'), { x: -40, stagger: 0.12, duration: 0.5 }, 0.2)
+    tl.from(q('.mm-lane'), { opacity: 0.45, stagger: 0.15, duration: 0.8 }, 0.6)
+    tl.from(q('.mm-mod'), { y: 14, stagger: 0.15, duration: 0.5 }, 1.0)
+    tl.from(q('.mm-qwen'), { y: 16, duration: 0.6 }, 1.9)
+    tl.from(q('.mm-sem'), { opacity: 0.45, duration: 0.6 }, 2.3)
     tl.from(q('.mm-clar'), { opacity: 0, y: 8, duration: 0.4 }, 2.4)
-    tl.from(q('.mm-bge'), { opacity: 0.5, y: 12, duration: 0.5 }, 2.6)
-    tl.from(q('.mm-rr'), { opacity: 0.5, y: 12, duration: 0.5 }, 2.9)
+    tl.from(q('.mm-bge'), { y: 12, duration: 0.5 }, 2.6)
+    tl.from(q('.mm-rr'), { y: 12, duration: 0.5 }, 2.9)
     tl.from(q('.mm-out'), { opacity: 0, y: 20, duration: 0.6, ease: 'power3.out' }, 3.2)
     tl.from(q('.mm-tag'), { opacity: 0, stagger: 0.05, duration: 0.3 }, 1.2)
     tl.to({}, { duration: 0.5 })
@@ -54,7 +53,7 @@ export function Ch04Multimodal() {
 
   return (
     <>
-      <Screen hold={0.8} build={build} className="ch4a" label="Chapter 04 multimodal architecture">
+      <Screen hold={0.8} build={build} reveal=".ch4-copy > *" className="ch4a" label="Chapter 04 multimodal architecture">
         <div className="ch-layout two-col wide-scene">
           <div className="ch-copy ch4-copy">
             <ChapterHead n="04" kicker="Superlinked SIE: multimodal intelligence" title={<>Every supplier. Every format. <em>One intelligence layer.</em></>} />

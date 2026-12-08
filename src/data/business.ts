@@ -36,7 +36,6 @@ export interface CalculatorResult {
   traditionalCost: number
   assistedCost: number
   savingPerTender: number
-  cycleReductionPct: number | null
   monthlySaving: number
   annualSaving: number
 }
@@ -49,28 +48,34 @@ export function calculate(raw: CalculatorInputs): CalculatorResult {
   const traditionalCost = i.traditionalHours * i.hourlyCostInr
   const assistedCost = i.assistedHours * i.hourlyCostInr + i.aiCostPerTenderInr
   const savingPerTender = traditionalCost - assistedCost
-  const cycleReductionPct = i.traditionalDays > 0 ? ((i.traditionalDays - i.assistedDays) / i.traditionalDays) * 100 : null
   const monthlySaving = savingPerTender * i.monthlyTenders
-  return { traditionalCost, assistedCost, savingPerTender, cycleReductionPct, monthlySaving, annualSaving: monthlySaving * 12 }
+  return { traditionalCost, assistedCost, savingPerTender, monthlySaving, annualSaving: monthlySaving * 12 }
 }
 
 export const calculatorMeta: EvidenceMeta = {
   sourceTitle: 'Illustrative assumptions defined for the presentation',
   category: 'projected',
   verification: 'pending_verification',
-  limitations: ['Illustrative scenario projection.', 'Not verified customer ROI.', 'Every assumption is editable.'],
+  limitations: ['Illustrative scenario projection.', 'Not verified customer ROI.', 'Every assumption is editable, including both cycle lengths. The calculator does not derive a percentage cycle-time reduction or speed-up.'],
 }
 
-/** Chapter 03 proposition. */
+/**
+ * Primary business proposition: BidTrust's projected enterprise target for post-quotation
+ * evaluation. A projection, not a measured production outcome. No percentage reduction or speed
+ * multiplier is derived from it, because the "before" figure is a range, not a measured baseline.
+ */
 export const cycleTarget = {
-  from: '30+ days',
-  to: '~7 days',
+  from: 'Multiple months',
+  to: 'Approximately 1 week',
+  label: 'Multiple months → Approximately 1 week',
+  qualifier: "BidTrust's projected enterprise target, not a measured production outcome.",
   meta: {
     sourceTitle: 'BidTrust AI business hypothesis',
     category: 'projected',
     verification: 'pending_verification',
     limitations: [
-      'Projected enterprise post-quotation evaluation target, not a measured production outcome.',
+      "BidTrust's projected enterprise post-quotation evaluation target, not a measured production outcome.",
+      'The starting point is described as multiple months because enterprise evaluation cycles vary; no single baseline is assumed, so no percentage reduction or speed-up is claimed.',
       'Depends on supplier document availability, supplier response times, mandatory evaluation dependencies, exception handling and human approval.',
       'Legally required sequencing and bidding periods are not bypassed.',
     ],
@@ -105,7 +110,7 @@ export const revenueNote = 'Proposed model. No established revenue, customers or
 
 /* ── Organizer submission alignment ───────────────────────────────────── */
 export const alignment = [
-  'Month-to-week claim supported with measured results and real cases',
+  'Multiple-months-to-one-week target supported with measured results and real cases',
   'Quotations in different formats: PDF, Excel, WhatsApp',
   'Multilingual inputs',
   'Messy supplier or item names matched with confidence information',
