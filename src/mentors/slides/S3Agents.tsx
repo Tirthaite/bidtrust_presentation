@@ -92,6 +92,9 @@ export function S3Agents() {
     tl.to(L('fin'), { attr: { fill: palette.coral }, duration: 0.15 }, 7.95)
     tl.from(q('.s3-rerun'), { opacity: 0, x: -10, duration: 0.35 }, 7.95)
     tl.to(L('fin'), { attr: { fill: palette.mint }, duration: 0.15 }, 8.7)
+    tl.from(q('.s3-reuse-ring'), { opacity: 0, stagger: 0.1, duration: 0.4 }, 7.5)
+    tl.from(q('.s3-fin-ring'), { opacity: 0, duration: 0.4 }, 7.95)
+    tl.from(q('.s3-sync'), { opacity: 0, duration: 0.5 }, 9.2)
     tl.to(L('tower'), { attr: { fill: palette.coral }, duration: 0.12 }, 8.8)
     tl.to(L('tower'), { attr: { fill: palette.mint }, duration: 0.12 }, 9.1)
   }
@@ -180,6 +183,14 @@ export function S3Agents() {
           </g>
         ))}
 
+        {/* unchanged results are reused; only Financial re-runs */}
+        {[VAL, RFI, TECH].map((a) => <g key={a.id} className="s3-reuse-ring"><Rings x={a.c.x} y={a.c.y + 8} r={60} color={palette.violet} n={2} opacity={0.5} /></g>)}
+        <g className="s3-fin-ring"><Rings x={FIN.c.x} y={FIN.c.y + 8} r={66} color={palette.coral} opacity={0.7} /></g>
+        <g className="s3-sync">
+          <Packet path={P_EV} kind="record" dur={2.2} scale={0.85} />
+          <Packet path={P_PAR[2]} kind="coin" color={palette.coral} dur={2.2} delay={1.1} scale={0.85} />
+          <Packet path={P_OUT[2]} kind="check" dur={2.2} delay={2.2} scale={0.85} />
+        </g>
         {/* status lamps over the agent beacons */}
         <g className="s3-lamps">
           {agents.map((a) => <At key={a.id} c={lamp(a.c)} className={`s3-lamp-${a.id}`}><Lamp r={6.2} fill={a.id === 'fin' ? palette.mint : palette.violet} /></At>)}

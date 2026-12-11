@@ -4,7 +4,7 @@ import { Flow, Packet, Token, PaperPile, PdfQuote, Spreadsheet, Phone, VoiceDevi
 import { Art, Tag } from '../Art'
 import { Slide, Head, type Build } from '../Deck'
 import { At, Bubble, Cabinet, Clock, Person, Room } from '../art/kit'
-import { Blueprint, Glow, Mark, Stamp } from '../art/deco'
+import { Blueprint, Chip, Glow, Mark, Stamp } from '../art/deco'
 
 const W = 1600, H = 720
 const O = { x: 0, y: 0 }
@@ -197,6 +197,23 @@ export function S2Workflow() {
         {[0, 2].map((i) => <At key={i} c={{ x: (stops[i].x + stops[i + 1].x) / 2 - 18, y: (stops[i].y + stops[i + 1].y) / 2 + 74 }} className="s2-room"><Person shirt={palette.slate} skin={i + 1} pose="walk" facing="right" carry="doc" /></At>)}
         <At c={{ x: approval.c.x + 92, y: approval.c.y + 48 }} className="s2-room"><Cabinet /></At>
         <At c={{ x: approval.c.x - 4, y: approval.c.y - 70 }}><g className="s2-wait"><Stamp x={0} y={0} text="PENDING" size={9} rot={-12} /></g></At>
+        {/* status chips */}
+        <Chip x={rooms[2].c.x + 96} y={rooms[2].c.y - 118} text="review" tone="#DCE5FB" dot={palette.blue} delay={0.4} />
+        <Chip x={rooms[3].c.x + 70} y={rooms[3].c.y - 160} text="resend" tone="#FCD9CF" dot={palette.coral} delay={1.3} />
+        <Chip x={rooms[1].c.x + 88} y={rooms[1].c.y - 128} text="pending" tone="#FCEBC4" dot={palette.amber} delay={2.1} />
+        {/* duplicated files: the same quotation copied into every department */}
+        {[1, 3].map((i) => (
+          <g key={i} transform={`translate(${rooms[i].c.x - 92} ${rooms[i].c.y - 40})`} opacity={0.75}>
+            {[0, 1, 2].map((k) => <g key={k} transform={`translate(${k * 7} ${-k * 6})`}><g className="m-float ambient-css" style={{ animationDelay: `${k * 0.5 + i}s` }}><Token kind="doc" color={palette.blue} /></g></g>)}
+          </g>
+        ))}
+        {/* queue markers at sign-off */}
+        {[0, 1, 2, 3].map((k) => (
+          <g key={k} transform={`translate(${approval.c.x + 72 + k * 20} ${approval.c.y + 84 + k * 11})`}>
+            <circle r={8} fill={INK} transform="translate(1.2 1.2)" /><circle r={8} fill={k ? '#fff' : palette.amber} stroke={INK} strokeWidth={1.3} />
+            <text y={3.4} textAnchor="middle" className="iso-mono" fontSize={9} fontWeight={700} fill={INK}>{k + 1}</text>
+          </g>
+        ))}
         {/* re-checks, clocks */}
         {[1, 2].map((i) => (
           <At key={i} c={rooms[i].c} x={-30} y={-30} z={110}><g className={`s2-recheck-${i}`}><Bubble text="re-check" fill={palette.amber} /></g></At>

@@ -198,7 +198,11 @@ export function S4Retrieval() {
             <At c={O} x={w(cx.hyb)[0]} y={w(cx.hyb)[1]} z={Z} className="s4-c-obj"><Module glyph="merge" t="blue" s={46} h={28} /></At>
             <At c={O} x={w(cx.rer)[0]} y={w(cx.rer)[1]} z={Z + 5} className="s4-c-obj"><Module glyph="rank" t="coral" s={46} h={28} /></At>
             <At c={O} x={w(cx.gate)[0]} y={w(cx.gate)[1]} z={Z} s={0.8} className="s4-c-obj"><VerifyGate /></At>
-            <At c={O} x={w(cx.out)[0]} y={w(cx.out)[1]} z={Z}><g className="s4-clause"><ClauseCard /></g></At>
+            <At c={O} x={w(cx.out)[0]} y={w(cx.out)[1]} z={Z}><g className="s4-clause"><ClauseCard />
+            <g className="s4-focus" transform="translate(0 -56)">
+              {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy], k) => <g key={k} transform={`translate(${sx * 50} ${sy * 58}) scale(${sx} ${sy})`}><path className="m-focus ambient-css" d="M0 14 V0 H14" fill="none" stroke={palette.coral} strokeWidth={2.4} strokeLinecap="round" /></g>)}
+            </g>
+          </g></At>
           </>) })()}
         </g>
         <path id="s4-c-top" d={C_TOP} fill="none" stroke="none" />

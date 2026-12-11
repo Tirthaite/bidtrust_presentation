@@ -86,6 +86,7 @@ export function S5Authority() {
     tl.from(q('.s5-po'), { x: -36, y: 20, duration: 0.6, ease: 'power3.out' }, 6.0)
     tl.from(q('.s5-po-tag'), { opacity: 0, y: 8, duration: 0.3 }, 6.3)
     tl.from(q('.audit-row'), { opacity: 0, x: -6, stagger: 0.18, duration: 0.25 }, 6.2)
+    tl.from(q('.s5-loop'), { opacity: 0, duration: 0.4 }, 6.8)
   }
 
   const l1 = (sx: number, sy: number, z = 0) => sp(L1.c, ...ws(sx, sy), z)
@@ -199,6 +200,11 @@ export function S5Authority() {
         </g>
 
         <At c={sp(L3.c, ...ws(5, 10), top(L3))}><Rings x={0} y={0} r={70} color={palette.amber} opacity={0.6} /></At>
+        {/* evidence is checked at the boundary before anything reaches a person */}
+        <At c={slot}><Rings x={0} y={0} r={30} color={palette.mint} opacity={0.8} /></At>
+        {/* audit events rising from the trail */}
+        {[0, 1, 2, 3].map((k) => { const p = sp(L3.c, ...ws(95, -40), top(L3) + 76); return <g key={k} transform={`translate(${p.x - 12 + k * 8} ${p.y})`}><g className="m-rise ambient-css" style={{ animationDelay: `${k * 0.9}s` }}><rect x={-6} y={-3} width={12} height={6} rx={3} fill={palette.mint} stroke={INK} strokeWidth={1} /></g></g> })}
+        <g className="s5-loop"><Packet path={REC} kind="record" color="#FBE7BC" dur={3} delay={0.5} /></g>
         {/* connections */}
         <g className="s5-flows">
           <Flow d={EVID} state="active" color={palette.coral} width={2.2} />
