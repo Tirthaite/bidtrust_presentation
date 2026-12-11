@@ -41,7 +41,7 @@ export function S6Live() {
 
   return (
     <Slide index={5} build={build} className="s6" label="Transition to the live demonstration">
-      <Head n="Live" kicker="Live demonstration" layout="center"
+      <Head n="Live" kicker="Live demonstration"
         lines={['Three suppliers.', <><span className="mu">One decision. </span><span className="hl">Who deserves to win?</span></>]}
         desc="Different quotation formats, different prices and different levels of compliance. Let's see how BidTrust evaluates them." />
       <Art w={W} h={H} grid gridOrigin={[800, 300]} label="Three supplier factories, Narmada, Deccan and Konkan, side by side, each marked with a question mark."

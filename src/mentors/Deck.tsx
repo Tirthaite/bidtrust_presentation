@@ -28,6 +28,8 @@ export function Deck({ children }: { children: ReactNode }) {
   const deck = useRef<HTMLDivElement>(null)
   const els = useRef<(HTMLElement | null)[]>([])
   const target = useRef(0)
+  // True while a keyboard/rail navigation is scrolling; the settle handler must not override its target.
+  const steering = useRef(false)
   const [active, setActive] = useState(0)
   const [fs, setFs] = useState(false)
   const [reduced, setReduced] = useState(() => !!reducedQuery?.matches)
@@ -43,6 +45,7 @@ export function Deck({ children }: { children: ReactNode }) {
   const goTo = useCallback((i: number) => {
     const n = Math.max(0, Math.min(slides.length - 1, i))
     target.current = n
+    steering.current = true
     const el = els.current[n]
     if (!el || !deck.current) return
     deck.current.scrollTo({ top: el.offsetTop, behavior: reduced ? 'auto' : 'smooth' })
@@ -65,14 +68,23 @@ export function Deck({ children }: { children: ReactNode }) {
       // Once scrolling settles, keyboard navigation continues from where the visitor actually is.
       clearTimeout(settle)
       settle = window.setTimeout(() => {
-        target.current = Math.round(d.scrollTop / Math.max(1, d.clientHeight))
-        const s = slides[target.current]
+        const at = Math.round(d.scrollTop / Math.max(1, d.clientHeight))
+        if (steering.current) {
+          if (at !== target.current) return // still travelling to the requested slide
+          steering.current = false
+        }
+        target.current = at
+        const s = slides[at]
         if (s && location.hash.slice(1) !== s.slug) history.replaceState(null, '', `#${s.slug}`)
       }, 160)
     }
+    // A manual wheel or touch scroll takes over from keyboard navigation.
+    const manual = () => { steering.current = false }
     d.addEventListener('scroll', onScroll, { passive: true })
+    d.addEventListener('wheel', manual, { passive: true })
+    d.addEventListener('touchstart', manual, { passive: true })
     onScroll()
-    return () => d.removeEventListener('scroll', onScroll)
+    return () => { d.removeEventListener('scroll', onScroll); d.removeEventListener('wheel', manual); d.removeEventListener('touchstart', manual) }
   }, [])
 
   // Deep link (#slug) on load.
@@ -242,49 +254,24 @@ export type KeyTone = 'coral' | 'blue' | 'violet' | 'mint' | 'amber' | 'slate'
 export interface KeyItem { tone: KeyTone; label: string; /** Timeline position (s) at which the matching element appears. */ at?: number }
 
 /**
- * Editorial header: section identifier, headline (lines may carry accent spans),
- * a short supporting description and an optional colour key.
- * `layout`: 'side' puts description and key in a right-hand column beside the
- * headline (keeps the illustration tall); 'below' stacks them; 'center' centres all.
+ * Editorial header, one left-aligned stack:
+ * section identifier → headline → description → colour key → extras.
+ * `extra` content sits after the key (supporting figures, taglines).
  */
-export function Head({ n, kicker, lines, accent, lineClass = [], desc, keys, layout = 'side', children }: { n: string; kicker: string; lines: ReactNode[]; accent?: number; lineClass?: string[]; desc?: ReactNode; keys?: KeyItem[]; layout?: 'side' | 'below' | 'center' | 'split'; children?: ReactNode }) {
+export function Head({ n, kicker, lines, accent, lineClass = [], desc, keys, children, extraFirst = false, extraInline = false }: { n: string; kicker: string; lines: ReactNode[]; accent?: number; lineClass?: string[]; desc?: ReactNode; keys?: KeyItem[]; children?: ReactNode; /** Place extras between headline and description (taglines). */ extraFirst?: boolean; /** Put extras on the same wrapping row as the key (saves a row). */ extraInline?: boolean }) {
+  const extra = children && <div className="m-extra">{children}</div>
   const keyList = keys && (
     <ul className="m-key" aria-label="Colour key">
       {keys.map((k) => <li key={k.label} data-at={k.at ?? ''}><i className={`sw ${k.tone}`} aria-hidden />{k.label}</li>)}
     </ul>
   )
-  if (layout === 'split') {
-    // Headline beside the description; supporting figures beside the colour key.
-    return (
-      <header className="m-head is-split has-aside">
-        <div className="m-head-main">
-          <div className="kicker"><span className="kicker-n">{n}</span><span>{kicker}</span></div>
-          <h2 className="m-h">{lines.map((l, i) => <span key={i} className={`m-line ${accent === i ? 'is-accent' : ''} ${lineClass[i] ?? ''}`}>{l}</span>)}</h2>
-        </div>
-        {desc && <p className="m-desc">{desc}</p>}
-        {children && <div className="m-extra">{children}</div>}
-        {keyList}
-      </header>
-    )
-  }
-  const aside = (desc || keys) && (
-    <div className="m-aside">
-      {desc && <p className="m-desc">{desc}</p>}
-      {keys && (
-        <ul className="m-key" aria-label="Colour key">
-          {keys.map((k) => <li key={k.label} data-at={k.at ?? ''}><i className={`sw ${k.tone}`} aria-hidden />{k.label}</li>)}
-        </ul>
-      )}
-    </div>
-  )
   return (
-    <header className={`m-head is-${layout} ${aside ? 'has-aside' : ''}`}>
-      <div className="m-head-main">
-        <div className="kicker"><span className="kicker-n">{n}</span><span>{kicker}</span></div>
-        <h2 className="m-h">{lines.map((l, i) => <span key={i} className={`m-line ${accent === i ? 'is-accent' : ''} ${lineClass[i] ?? ''}`}>{l}</span>)}</h2>
-        {children && <div className="m-extra">{children}</div>}
-      </div>
-      {aside}
+    <header className="m-head">
+      <div className="kicker"><span className="kicker-n">{n}</span><span>{kicker}</span></div>
+      <h2 className="m-h">{lines.map((l, i) => <span key={i} className={`m-line ${accent === i ? 'is-accent' : ''} ${lineClass[i] ?? ''}`}>{l}</span>)}</h2>
+      {extraFirst && extra}
+      {desc && <p className="m-desc">{desc}</p>}
+      {extraInline ? <div className="m-keyrow">{keyList}{extra}</div> : <>{keyList}{!extraFirst && extra}</>}
     </header>
   )
 }

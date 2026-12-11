@@ -104,13 +104,13 @@ export function S3Agents() {
       <Head n="03" kicker="The BidTrust approach"
         lines={[<span className="mu">Four departments.</span>, <>One <span className="hl">connected intelligence</span> system.</>]}
         desc="Extract information once, evaluate independent requirements in parallel, and reuse previous results when the underlying information remains unchanged."
-        keys={[{ tone: 'blue', label: 'Shared information', at: 2.0 }, { tone: 'violet', label: 'Specialised agents', at: 1.5 }, { tone: 'mint', label: 'Completed evaluation', at: 3.95 }, { tone: 'amber', label: 'Human approval', at: 1.7 }]}>
+        extraFirst keys={[{ tone: 'blue', label: 'Shared information', at: 2.0 }, { tone: 'violet', label: 'Specialised agents', at: 1.5 }, { tone: 'mint', label: 'Completed evaluation', at: 3.95 }, { tone: 'amber', label: 'Human approval', at: 1.7 }]}>
         <p className="m-sub"><span>Read once.</span><span>Evaluate together.</span><b>Reuse what hasn't changed.</b></p>
       </Head>
       <Art w={W} h={H} label="Multimodal inputs are read once by a shared Superlinked extraction engine. The Supplier Validation Agent runs first, then the RFI and Compliance, Technical and Financial agents evaluate in parallel and report to a decision engine, which waits for human approval. A price-only revision re-runs only the Financial Agent and reuses the other three results."
         html={<>
           <Tag className="s3-name" x={150} y={612} tone="paper">Multimodal inputs</Tag>
-          <Tag className="s3-name" x={ENG.x} y={548} tone="coral" sub="Superlinked SIE">Shared extraction</Tag>
+          <Tag className="s3-name" x={ENG.x - 34} y={556} tone="coral" sub="Superlinked SIE">Shared extraction</Tag>
           <Tag className="s3-name" x={VAL.c.x} y={VAL.c.y + 94} tone="blue" dot>{VAL.name}</Tag>
           {[RFI, TECH, FIN].map((a) => <Tag key={a.id} className="s3-name" x={a.c.x + 100} y={a.c.y - 16} tone="blue" dot align="left">{a.name}</Tag>)}
           {[RFI, TECH].map((a) => <Tag key={a.id} className="s3-reused" x={a.c.x + 100} y={a.c.y + 26} tone="violet" align="left">reused</Tag>)}
