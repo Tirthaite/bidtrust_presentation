@@ -177,7 +177,12 @@ export function Slide({ index, build, className = '', label, children }: { index
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out', duration: 0.7 } })
       // Shared entry: kicker, headline lines, then the illustration settles in.
       const from = (sel: string, vars: gsap.TweenVars, at: number) => { const t = q(sel); if (t.length) tl.from(t, vars, at) }
-      from('.m-head .kicker, .m-head .m-line, .m-head .m-extra', { y: 26, opacity: 0, stagger: 0.09, duration: 0.6 }, 0)
+      // Typography enters in reading order: identifier, headline, description; each key item with its element.
+      from('.m-head .kicker', { y: 14, opacity: 0, duration: 0.45 }, 0)
+      from('.m-head .m-line', { y: 30, opacity: 0, stagger: 0.12, duration: 0.7, ease: 'power3.out' }, 0.12)
+      from('.m-head .m-extra', { y: 16, opacity: 0, duration: 0.5 }, 0.45)
+      from('.m-head .m-desc', { y: 10, opacity: 0, duration: 0.7, ease: 'power2.out' }, 0.55)
+      q('.m-key li').forEach((li, k) => { const at = Number((li as HTMLElement).dataset.at); tl.from(li, { opacity: 0, x: -8, duration: 0.35 }, Number.isFinite(at) && (li as HTMLElement).dataset.at !== '' ? at : 0.8 + k * 0.08) })
       from('.m-art', { y: 34, scale: 0.97, transformOrigin: '50% 60%', duration: 0.9, ease: 'power3.out' }, 0.05)
       from('.m-deco', { opacity: 0, duration: 1.2, ease: 'power1.out' }, 0.25)
       from('.m-frame .c', { opacity: 0, scale: 0.6, stagger: 0.05, duration: 0.5 }, 0.1)
@@ -233,13 +238,53 @@ export function Slide({ index, build, className = '', label, children }: { index
   )
 }
 
-/** Kicker + headline block. Each line animates in on its own. */
-export function Head({ n, kicker, lines, accent, lineClass = [], children }: { n: string; kicker: string; lines: ReactNode[]; accent?: number; lineClass?: string[]; children?: ReactNode }) {
+export type KeyTone = 'coral' | 'blue' | 'violet' | 'mint' | 'amber' | 'slate'
+export interface KeyItem { tone: KeyTone; label: string; /** Timeline position (s) at which the matching element appears. */ at?: number }
+
+/**
+ * Editorial header: section identifier, headline (lines may carry accent spans),
+ * a short supporting description and an optional colour key.
+ * `layout`: 'side' puts description and key in a right-hand column beside the
+ * headline (keeps the illustration tall); 'below' stacks them; 'center' centres all.
+ */
+export function Head({ n, kicker, lines, accent, lineClass = [], desc, keys, layout = 'side', children }: { n: string; kicker: string; lines: ReactNode[]; accent?: number; lineClass?: string[]; desc?: ReactNode; keys?: KeyItem[]; layout?: 'side' | 'below' | 'center' | 'split'; children?: ReactNode }) {
+  const keyList = keys && (
+    <ul className="m-key" aria-label="Colour key">
+      {keys.map((k) => <li key={k.label} data-at={k.at ?? ''}><i className={`sw ${k.tone}`} aria-hidden />{k.label}</li>)}
+    </ul>
+  )
+  if (layout === 'split') {
+    // Headline beside the description; supporting figures beside the colour key.
+    return (
+      <header className="m-head is-split has-aside">
+        <div className="m-head-main">
+          <div className="kicker"><span className="kicker-n">{n}</span><span>{kicker}</span></div>
+          <h2 className="m-h">{lines.map((l, i) => <span key={i} className={`m-line ${accent === i ? 'is-accent' : ''} ${lineClass[i] ?? ''}`}>{l}</span>)}</h2>
+        </div>
+        {desc && <p className="m-desc">{desc}</p>}
+        {children && <div className="m-extra">{children}</div>}
+        {keyList}
+      </header>
+    )
+  }
+  const aside = (desc || keys) && (
+    <div className="m-aside">
+      {desc && <p className="m-desc">{desc}</p>}
+      {keys && (
+        <ul className="m-key" aria-label="Colour key">
+          {keys.map((k) => <li key={k.label} data-at={k.at ?? ''}><i className={`sw ${k.tone}`} aria-hidden />{k.label}</li>)}
+        </ul>
+      )}
+    </div>
+  )
   return (
-    <header className="m-head">
-      <div className="kicker"><span className="kicker-n">{n}</span><span>{kicker}</span></div>
-      <h2 className="m-h">{lines.map((l, i) => <span key={i} className={`m-line ${accent === i ? 'is-accent' : ''} ${lineClass[i] ?? ''}`}>{l}</span>)}</h2>
-      {children && <div className="m-extra">{children}</div>}
+    <header className={`m-head is-${layout} ${aside ? 'has-aside' : ''}`}>
+      <div className="m-head-main">
+        <div className="kicker"><span className="kicker-n">{n}</span><span>{kicker}</span></div>
+        <h2 className="m-h">{lines.map((l, i) => <span key={i} className={`m-line ${accent === i ? 'is-accent' : ''} ${lineClass[i] ?? ''}`}>{l}</span>)}</h2>
+        {children && <div className="m-extra">{children}</div>}
+      </div>
+      {aside}
     </header>
   )
 }

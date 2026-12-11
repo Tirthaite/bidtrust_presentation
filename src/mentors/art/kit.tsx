@@ -639,3 +639,13 @@ export function Cabinet({ ...rest }: GAttrs) {
     </g>
   )
 }
+
+/* ── Agent pad: violet platform marking a specialised agent ────────── */
+
+export function AgentPad({ ...rest }: GAttrs) {
+  return (
+    <g {...rest}>
+      <Plate x={-66} y={-66} w={132} d={132} h={6} r={22} t={mix(palette.violet, '#fff', 0.35)} />
+    </g>
+  )
+}

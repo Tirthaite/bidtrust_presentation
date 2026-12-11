@@ -77,7 +77,10 @@ export function S4Retrieval() {
 
   return (
     <Slide index={3} build={build} label="Section 4: the journey to Superlinked">
-      <Head n="04" kicker="The journey to Superlinked" lines={['Relevant doesn\'t always', 'mean decisive.']} accent={1} />
+      <Head n="04" kicker="The technical discovery"
+        lines={[<span className="mu">Relevant information.</span>, <>Decisive evidence. <span className="hl">Not the same thing.</span></>]}
+        desc="From full-document reasoning to vector retrieval, our architecture evolved towards a Superlinked-powered pipeline combining semantic search, lexical retrieval and reranking."
+        keys={[{ tone: 'coral', label: 'Superlinked SIE', at: 5.1 }, { tone: 'blue', label: 'BidTrust local processing', at: 5.4 }, { tone: 'violet', label: 'Retrieval and matching', at: 3.4 }, { tone: 'mint', label: 'Verified evidence', at: 7.6 }]} />
       <Art w={W} h={H} label="Three stages. A: a whole tender is sent into an LLM, overflowing the context limit and returning an unverified answer. B: the tender is chunked and embedded; retrieval returns similar passages but misses the decisive clause. C: extraction, semantic embeddings and keyword retrieval feed hybrid ranking, domain reranking and source verification, powered in part by Superlinked, and the critical compliance clause is found with its source."
         html={<>
           <Tag x={A.x} y={96} tone="paper" size={1.15} className="s4-a-tag" sub="send the whole tender">A · Full-document reasoning</Tag>

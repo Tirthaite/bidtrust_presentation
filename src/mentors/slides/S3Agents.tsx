@@ -3,7 +3,7 @@ import { Flow, Packet, Cyl, Token, PdfQuote, Spreadsheet, Phone, VoiceDevice, Wo
 import { Art, Tag } from '../Art'
 import { Slide, Head, type Build } from '../Deck'
 import type { CSSProperties } from 'react'
-import { At, Lamp, Person, Room } from '../art/kit'
+import { AgentPad, At, Lamp, Person, Room } from '../art/kit'
 import { Glow, Mark, Rings } from '../art/deco'
 
 const W = 1600, H = 720
@@ -101,7 +101,10 @@ export function S3Agents() {
 
   return (
     <Slide index={2} build={build} label="Section 3: introducing BidTrust AI">
-      <Head n="03" kicker="Introducing BidTrust AI" lines={['What if these departments', 'could work together?']} accent={1}>
+      <Head n="03" kicker="The BidTrust approach"
+        lines={[<span className="mu">Four departments.</span>, <>One <span className="hl">connected intelligence</span> system.</>]}
+        desc="Extract information once, evaluate independent requirements in parallel, and reuse previous results when the underlying information remains unchanged."
+        keys={[{ tone: 'blue', label: 'Shared information', at: 2.0 }, { tone: 'violet', label: 'Specialised agents', at: 1.5 }, { tone: 'mint', label: 'Completed evaluation', at: 3.95 }, { tone: 'amber', label: 'Human approval', at: 1.7 }]}>
         <p className="m-sub"><span>Read once.</span><span>Evaluate together.</span><b>Reuse what hasn't changed.</b></p>
       </Head>
       <Art w={W} h={H} label="Multimodal inputs are read once by a shared Superlinked extraction engine. The Supplier Validation Agent runs first, then the RFI and Compliance, Technical and Financial agents evaluate in parallel and report to a decision engine, which waits for human approval. A price-only revision re-runs only the Financial Agent and reuses the other three results."
@@ -117,7 +120,7 @@ export function S3Agents() {
           <Tag className="s3-name" x={TOWER.x} y={TOWER.y + 92} tone="paper" dot>Decision engine</Tag>
           <Tag className="s3-name" x={APPR.x} y={APPR.y + 88} tone="amber" dot>Human approval</Tag>
           <Tag className="s3-revtag" x={110} y={208} tone="coral" dot>price-only revision</Tag>
-          <Tag className="s3-name" x={STORE.x} y={STORE.y + 46} tone="violet" size={0.9} dot>shared facts</Tag>
+          <Tag className="s3-name" x={STORE.x} y={STORE.y + 46} tone="blue" size={0.9} dot>shared facts</Tag>
           <span className="m-legend s3-legend" style={{ '--x': 1560, '--y': 688 } as CSSProperties}>
             <span><i className="sw run" />running</span>
             <span><i className="sw done" />done</span>
@@ -158,9 +161,9 @@ export function S3Agents() {
         <At c={inputs[2].at} s={0.6} className="s3-in"><Phone /></At>
         <At c={inputs[3].at} s={0.58} className="s3-in"><VoiceDevice /></At>
 
-        <Flow d={P_STORE} state="reused" color={palette.violet} arrow="none" />
+        <Flow d={P_STORE} state="feedback" color={palette.blue} arrow="none" />
         <At c={STORE}>
-          {[0, 1, 2].map((k) => <g key={k}><g className="s3-store-disc"><Cyl z={k * 14} r={22} h={12} t={k === 2 ? 'violet' : 'neutral'} /></g></g>)}
+          {[0, 1, 2].map((k) => <g key={k}><g className="s3-store-disc"><Cyl z={k * 14} r={22} h={12} t={k === 2 ? 'blue' : 'neutral'} /></g></g>)}
         </At>
         {P_IN.map((d, i) => <Packet key={i} path={d} kind={(['doc', 'record', 'text', 'audio'] as const)[i]} dur={2.4} delay={i * 0.6} scale={0.8} />)}
         <At c={ENG} s={ES} className="s3-sys"><SuperlinkedEngine state="structure" /></At>
@@ -178,7 +181,7 @@ export function S3Agents() {
                   <At c={O} x={46} y={46} z={8}><Person shirt={[palette.blue, palette.mint, palette.violet, palette.coral][i]} skin={i} /></At>
                 </Room>
               </g>
-              <g className="s3-agent"><g transform={`scale(${AS})`}><Workstation role={a.role} status="idle" /></g></g>
+              <g className="s3-agent"><g transform={`scale(${AS})`}><AgentPad /><Workstation role={a.role} status="idle" /></g></g>
             </g>
           </g>
         ))}

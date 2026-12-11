@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { Flow, Packet, Plate, Shadow, Prism, RoundBlock, Token, Workstation, ApprovalConsole, palette, INK, type Role } from '../../components/isometric'
 import { Art, Tag } from '../Art'
 import { Slide, Head, type Build } from '../Deck'
-import { At, AuditLog, Barrier, Module, Padlock, Person, SimPO, sp, wd, type Glyph } from '../art/kit'
+import { AgentPad, At, AuditLog, Barrier, Module, Padlock, Person, SimPO, sp, wd, type Glyph } from '../art/kit'
 import { intelligence, proof } from '../data'
 import { Glow, Mark, Rings, Trail } from '../art/deco'
 
@@ -95,7 +95,9 @@ export function S5Authority() {
 
   return (
     <Slide index={4} build={build} className="s5" label="Section 5: intelligence without unrestricted authority">
-      <Head n="05" kicker="Intelligence without unrestricted authority" lines={['AI understands.', 'Code verifies.', 'Humans decide.']} lineClass={['is-l1', 'is-l2', 'is-l3']}>
+      <Head n="05" kicker="Intelligence & authority" layout="split" lines={['AI understands.', 'Code verifies.', 'Humans decide.']} lineClass={['is-l1', 'is-l2', 'is-l3']}
+        desc="Superlinked powers the intelligence layer. BidTrust verifies evidence, enforces procurement rules and performs exact financial calculations, while humans retain final approval authority."
+        keys={[{ tone: 'coral', label: 'AI inference', at: 0.5 }, { tone: 'blue', label: 'Deterministic processing', at: 1.3 }, { tone: 'violet', label: 'Agent orchestration', at: 1.35 }, { tone: 'mint', label: 'Verified output', at: 5.5 }, { tone: 'amber', label: 'Human authority', at: 1.9 }]}>
         <div className="s5-proof" aria-label="Controlled prototype results">
           {proof.map((p) => <div key={p.label} className="m-proof">{p.from && <><b className="is-from">{p.from}</b><ArrowRight className="m-proof-arrow" aria-label="to" /></>}<b>{p.value}</b><span>{p.label}</span></div>)}
           <span className="m-proof-note">Controlled prototype results</span>
@@ -116,7 +118,7 @@ export function S5Authority() {
           <Tag className="s5-l2-tag" x={l2(-30, -60, top(L2)).x} y={l2(-30, -60, top(L2)).y - 84} tone="violet" size={0.88} dot>selective re-evaluation</Tag>
           {CAPS.map((cp, i) => {
             const p = l2(-195 + i * 130, 52, top(L2))
-            return <Tag key={cp.name} className="s5-l2-tag" x={p.x} y={p.y + (i % 2 ? 72 : 40)} tone="paper" sub={cp.sub} size={0.9}>{cp.name}</Tag>
+            return <Tag key={cp.name} className="s5-l2-tag" x={p.x + (i === 0 ? -26 : i === 1 ? 16 : 0)} y={p.y + (i % 2 ? 80 : 40)} tone="paper" sub={cp.sub} size={0.9}>{cp.name}</Tag>
           })}
           <Tag className="s5-l2-tag" x={EXT.x + 76} y={EXT.y - 4} align="left" tone="paper" size={0.88} sub="primary tender reasoning · Superlinked fallback">Groq</Tag>
           <Tag className="s5-l2-tag" x={EXT.x + 76} y={EXT.y + 46} align="left" tone="paper" size={0.88} sub="live audio streaming">Deepgram</Tag>
@@ -164,7 +166,7 @@ export function S5Authority() {
           <g className="s5-l2"><Terrace L={L2} t="#DCE5FB" rim="blue" /></g>
           {AGENTS.map((a, i) => {
             const [x, y] = ws(-165 + i * 110, -60)
-            return <At key={a.role} c={O} x={x} y={y} z={top(L2) - 8} s={0.52} className="s5-l2-obj"><Workstation role={a.role} status={a.status} /></At>
+            return <At key={a.role} c={O} x={x} y={y} z={top(L2) - 8} s={0.52} className="s5-l2-obj"><AgentPad /><Workstation role={a.role} status={a.status} /></At>
           })}
           {CAPS.map((cp, i) => {
             const [x, y] = ws(-195 + i * 130, 52)
