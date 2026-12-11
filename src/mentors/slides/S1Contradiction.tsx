@@ -1,4 +1,5 @@
 /** Section 1: information moves in seconds, decisions take weeks. */
+import type { CSSProperties } from 'react'
 import { Flow, Packet, Plate, Shadow, Prism, PaperPile, PdfQuote, Footprint, palette, INK, leftPlane } from '../../components/isometric'
 import { Art, Tag } from '../Art'
 import { Slide, Head, type Build } from '../Deck'
@@ -112,6 +113,10 @@ export function S1Contradiction() {
         <path d="M800 140 V610" stroke={INK} strokeWidth={1.2} strokeDasharray="2 6" opacity={0.4} />
         {Array.from({ length: 13 }, (_, i) => <path key={i} d={`M${i % 4 === 0 ? 792 : 796} ${150 + i * 38} H${i % 4 === 0 ? 808 : 804}`} stroke={INK} strokeWidth={1} opacity={0.35} />)}
         <g transform="translate(800 392)"><g className="s1-medal"><Hourglass /></g></g>
+        {/* opposing tempo either side of the hourglass */}
+        {[0, 1, 2].map((i) => <g key={`f${i}`} transform={`translate(${712 + i * 14} 392)`}><path className="m-chev is-fast ambient-css" style={{ animationDelay: `${i * 0.12}s` }} d="M-4 -7 L4 0 L-4 7" fill="none" stroke={palette.blue} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></g>)}
+        {[0, 1, 2].map((i) => <g key={`s${i}`} transform={`translate(${860 + i * 14} 392)`}><path className="m-chev is-slow ambient-css" style={{ animationDelay: `${i * 1.1}s` }} d="M-4 -7 L4 0 L-4 7" fill="none" stroke={palette.red} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></g>)}
+        <Rings x={800} y={392} r={40} color={palette.amber} opacity={0.5} />
         <Ruler x0={L.x - 150} x1={L.x + 230} y={666} ticks={['0 s', '1 s', '2 s']} fill={1} color={palette.mint} className="s1-run-l" />
         <Ruler x0={R.x - 150} x1={R.x + 230} y={666} ticks={['wk 1', 'wk 2', 'wk 3', 'wk 4', 'wk 5', 'wk 6']} fill={0.84} color={palette.red} className="s1-run-r" />
         <Packet path={HANDOVER} kind="doc" dur={6} scale={0.9} />
@@ -133,7 +138,11 @@ export function S1Contradiction() {
             <Plate x={-S} y={-S} w={S * 2} d={S * 2} h={Z} r={26} t="#DCE5FB" />
             <Footprint x={-S + 18} y={-S + 18} z={Z} w={S * 2 - 36} d={S * 2 - 36} r={18} dash="4 7" opacity={0.35} />
           </g>
-          <g className="s1-flow">{fast.map((d, i) => <Flow key={i} d={d} state="active" color={palette.blue} arrow="none" width={2.4} />)}</g>
+          <g className="s1-flow">
+            {fast.map((d, i) => <Flow key={i} d={d} state="active" color={palette.blue} arrow="none" width={2.4} />)}
+            {/* bright streaks: the fast world moves quickly */}
+            {fast.map((d, i) => <path key={`s${i}`} className="amb-run ambient-css" style={{ '--dur': `${0.7 + i * 0.08}s`, animationDelay: `${-i * 0.2}s` } as CSSProperties} d={d} fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeDasharray="10 278" />)}
+          </g>
           <At c={O} x={-130} y={-110} z={Z} className="s1-l-obj"><ServerRack h={104} /></At>
           <At c={O} x={-130} y={-62} z={Z} className="s1-l-obj"><ServerRack h={92} ledColor={palette.blue} /></At>
           <At c={O} x={-130} y={-14} z={Z} className="s1-l-obj"><ServerRack h={80} /></At>
@@ -192,7 +201,7 @@ export function S1Contradiction() {
           <At c={O} x={120} y={-10} z={Z} className="s1-r-obj"><Calendar /></At>
           <Flow d={queue} state="idle" arrow="end" width={1.6} />
           {[-120, -70, -20, 30, 80].map((x, i) => (
-            <At key={x} c={O} x={x} y={122} z={Z} s={0.5} className="s1-r-obj"><PdfQuote sheets={2 + (i % 2)} /></At>
+            <At key={x} c={O} x={x} y={122} z={Z} s={0.5} className="s1-r-obj"><g className="m-creep ambient-css" style={{ animationDelay: `${-i * 0.4}s` }}><PdfQuote sheets={2 + (i % 2)} /></g></At>
           ))}
           <At c={O} x={140} y={104} z={Z} className="s1-r-obj"><Person shirt={palette.amber} skin={1} facing="left" carry="doc" /></At>
           <Packet path={queue} kind="doc" dur={16} scale={0.9} />

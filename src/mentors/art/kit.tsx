@@ -539,6 +539,7 @@ export function ClauseCard({ ...rest }: GAttrs) {
         <rect x={3} y={3} width={68} height={88} rx={5} fill={INK} />
         <rect x={0} y={0} width={68} height={88} rx={5} fill="#fff" stroke={INK} strokeWidth={1.8} />
         {[10, 18, 26].map((y) => <rect key={y} x={8} y={y} width={y === 26 ? 34 : 52} height={3.4} rx={1.7} fill={INK} opacity={0.35} />)}
+        <rect x={1} y={33} width={66} height={26} rx={5} fill={palette.coral} opacity={0.25} className="m-glow ambient-css" />
         <rect className="clause-hl" x={4} y={36} width={60} height={20} rx={3} fill={palette.coral} opacity={0.9} />
         <rect x={9} y={41} width={48} height={3.4} rx={1.7} fill="#fff" />
         <rect x={9} y={48} width={34} height={3.4} rx={1.7} fill="#fff" />

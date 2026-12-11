@@ -133,6 +133,7 @@ A separate page for the Infer-a-Thon final round: a 2–3 minute visual companio
 - Six full-screen sections with vertical scroll snapping: the contradiction, today's workflow, BidTrust AI, the retrieval journey, the three layers of authority, and the live-demo hand-off.
 - Each section owns a GSAP timeline that plays when it enters and resets when it leaves, so going back replays it. Reduced motion shows every final state with no ambient motion.
 - Labels are HTML positioned in viewBox units over a fixed-ratio SVG (`src/mentors/Art.tsx`). New illustration objects (people, clocks, factories, servers, modules, gates) live in `src/mentors/art/kit.tsx` and are built only from the shared primitives.
+- Background system: `src/mentors/art/ambience.tsx` holds reusable ambient layers (grid, guide paths with comets, particles, orbits, wireframes, network, circuit, scan beam, spotlights, pulses, locks) and one preset per slide in `PRESETS`. Static parts are drawn once; only small HTML elements animate, with transform, opacity or offset-distance, so slides stay near 60 fps. `art/deco.tsx` holds per-scene decoration (glows, blueprint outlines, marks, rings, trails, chips, stamps, rulers).
 - **Start Live Demo** uses the `app` URL in `src/data/submission.ts`, or `VITE_BIDTRUST_APP_URL` at build time. Until one is set, the button is shown as disabled with "Demo URL not configured".
 
 | Key | Action |

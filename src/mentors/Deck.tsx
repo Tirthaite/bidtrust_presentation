@@ -12,6 +12,7 @@ import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { ChevronDown, ChevronUp, Maximize, Minimize, ArrowLeft } from 'lucide-react'
 import { BrandMark, toggleFullscreen } from '../components/Hud'
 import { slides } from './data'
+import { Ambience } from './art/ambience'
 
 gsap.registerPlugin(MotionPathPlugin)
 
@@ -101,6 +102,14 @@ export function Deck({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [goTo])
 
+  // Ambient backdrop stage (1600 × 900) scales to cover the viewport.
+  useEffect(() => {
+    const set = () => document.documentElement.style.setProperty('--amb-k', String(Math.max(innerWidth / 1600, innerHeight / 900)))
+    set()
+    addEventListener('resize', set)
+    return () => removeEventListener('resize', set)
+  }, [])
+
   useEffect(() => {
     const onFs = () => setFs(!!document.fullscreenElement)
     document.addEventListener('fullscreenchange', onFs)
@@ -173,6 +182,8 @@ export function Slide({ index, build, className = '', label, children }: { index
       from('.m-deco', { opacity: 0, duration: 1.2, ease: 'power1.out' }, 0.25)
       from('.m-frame .c', { opacity: 0, scale: 0.6, stagger: 0.05, duration: 0.5 }, 0.1)
       from('.m-bgnum', { opacity: 0, x: 30, duration: 1.1, ease: 'power3.out' }, 0.1)
+      from('.m-ambience', { opacity: 0, duration: 1.4, ease: 'power1.out' }, 0)
+      from('.m-topline, .m-ruler', { scaleX: 0, transformOrigin: '0% 50%', duration: 1.1, ease: 'power3.inOut' }, 0.05)
       buildRef.current?.(tl, q)
       if (reduced) { tl.progress(1); return }
 
@@ -210,10 +221,12 @@ export function Slide({ index, build, className = '', label, children }: { index
 
   return (
     <section ref={ref} id={slides[index].slug} className={`m-slide is-offscreen ${className}`} style={{ '--bg': slides[index].bg } as CSSProperties} aria-label={label}>
-      <div className="m-frame" aria-hidden>
+      <div className="m-frame" aria-hidden style={{ '--at': index / (slides.length - 1) } as CSSProperties}>
+        <Ambience slug={slides[index].slug} />
+        <span className="m-topline"><b /></span>
         <i className="c tl" /><i className="c tr" /><i className="c bl" /><i className="c br" />
         <span className="m-bgnum">{index < slides.length - 1 ? String(index + 1).padStart(2, '0') : 'Live'}</span>
-        <span className="m-ruler" />
+        <span className="m-ruler"><b /><em /></span>
       </div>
       {children}
     </section>
