@@ -25,7 +25,7 @@ export function Art({ w, h, label, children, html, deco, grid = true, gridOrigin
   )
 }
 
-export type TagTone = 'paper' | 'coral' | 'blue' | 'violet' | 'mint' | 'amber' | 'red' | 'ink' | 'plain'
+export type TagTone = 'paper' | 'coralsolid' | 'coral' | 'blue' | 'violet' | 'mint' | 'amber' | 'red' | 'ink' | 'plain'
 
 /** HTML label anchored at a viewBox point. */
 export function Tag({ x, y, tone = 'paper', dot, size = 1, align = 'center', className = '', children, sub }: { x: number; y: number; tone?: TagTone; dot?: boolean; size?: number; align?: 'center' | 'left' | 'right'; className?: string; children: ReactNode; sub?: ReactNode }) {

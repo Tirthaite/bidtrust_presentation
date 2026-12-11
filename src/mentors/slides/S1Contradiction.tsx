@@ -85,7 +85,10 @@ export function S1Contradiction() {
 
   return (
     <Slide index={0} build={build} label="Section 1: the contradiction">
-      <Head n="01" kicker="The contradiction" lines={['Information travels in seconds.', 'Decisions still take weeks.']} accent={1} />
+      <Head n="01" kicker="The contradiction"
+        lines={['Information travels in seconds.', <><span className="mu">Decisions still take </span><span className="hl">weeks.</span></>]}
+        desc="Technology has transformed how quickly businesses exchange information. Yet evaluating suppliers still requires interpreting documents, verifying requirements and coordinating decisions."
+        keys={[{ tone: 'mint', label: 'Instant digital operations', at: 0.95 }, { tone: 'coral', label: 'Procurement delays', at: 1.8 }, { tone: 'amber', label: 'Pending decisions', at: 1.5 }]} />
       <Art w={W} h={H} label="Left: instant payments, AI processing and messaging connected by fast data streams. Right: a procurement office with stacks of tender documents, a queue of pending approvals and clocks." gridOrigin={[800, 425]}
         html={<>
           <Tag className="s1-tag" x={l(-20, 150).x - 70} y={l(-20, 150).y + 6} tone="mint" dot>instant payment</Tag>
@@ -95,7 +98,7 @@ export function S1Contradiction() {
           <Tag className="s1-tag" x={r(-60, 170).x - 40} y={r(-60, 170).y + 8} tone="amber" dot>pending approvals</Tag>
           <Tag className="s1-tag" x={r(-100, -95, 172).x} y={r(-100, -95, 172).y - 12} tone="paper">procurement</Tag>
           <Tag className="s1-time m-time" x={L.x - 236} y={666} tone="ink" size={1.45}>seconds</Tag>
-          <Tag className="s1-time m-time" x={R.x - 236} y={666} tone="red" size={1.45}>weeks</Tag>
+          <Tag className="s1-time m-time" x={R.x - 236} y={666} tone="coralsolid" size={1.45}>weeks</Tag>
         </>}
         deco={<>
           <Glow x={L.x} y={L.y + 40} rx={470} color={palette.blue} opacity={0.2} breathe />
@@ -118,7 +121,7 @@ export function S1Contradiction() {
         {[0, 1, 2].map((i) => <g key={`s${i}`} transform={`translate(${860 + i * 14} 392)`}><path className="m-chev is-slow ambient-css" style={{ animationDelay: `${i * 1.1}s` }} d="M-4 -7 L4 0 L-4 7" fill="none" stroke={palette.red} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></g>)}
         <Rings x={800} y={392} r={40} color={palette.amber} opacity={0.5} />
         <Ruler x0={L.x - 150} x1={L.x + 230} y={666} ticks={['0 s', '1 s', '2 s']} fill={1} color={palette.mint} className="s1-run-l" />
-        <Ruler x0={R.x - 150} x1={R.x + 230} y={666} ticks={['wk 1', 'wk 2', 'wk 3', 'wk 4', 'wk 5', 'wk 6']} fill={0.84} color={palette.red} className="s1-run-r" />
+        <Ruler x0={R.x - 150} x1={R.x + 230} y={666} ticks={['wk 1', 'wk 2', 'wk 3', 'wk 4', 'wk 5', 'wk 6']} fill={0.84} color={palette.coral} className="s1-run-r" />
         <Packet path={HANDOVER} kind="doc" dur={6} scale={0.9} />
         <Packet path={HANDOVER} kind="record" dur={6} delay={3} scale={0.9} />
         {/* drifting micro-badges: the fast world is busy and light */}
@@ -129,7 +132,7 @@ export function S1Contradiction() {
         {/* the slow world carries open items */}
         <Chip x={1370} y={112} text="pending" tone="#FCEBC4" dot={palette.amber} delay={0.8} />
         <Chip x={1520} y={196} text="v3" delay={1.8} />
-        <Chip x={1488} y={300} text="sign-off ?" tone="#F6D2D2" dot={palette.red} delay={2.6} />
+        <Chip x={1488} y={300} text="sign-off ?" tone="#FCEBC4" dot={palette.amber} delay={2.6} />
 
         {/* ── Left: the fast world ─────────────────────────────────── */}
         <g transform={`translate(${L.x} ${L.y}) scale(${K})`}>
@@ -139,7 +142,7 @@ export function S1Contradiction() {
             <Footprint x={-S + 18} y={-S + 18} z={Z} w={S * 2 - 36} d={S * 2 - 36} r={18} dash="4 7" opacity={0.35} />
           </g>
           <g className="s1-flow">
-            {fast.map((d, i) => <Flow key={i} d={d} state="active" color={palette.blue} arrow="none" width={2.4} />)}
+            {fast.map((d, i) => <Flow key={i} d={d} state="active" color={palette.mint} arrow="none" width={2.4} />)}
             {/* bright streaks: the fast world moves quickly */}
             {fast.map((d, i) => <path key={`s${i}`} className="amb-run ambient-css" style={{ '--dur': `${0.7 + i * 0.08}s`, animationDelay: `${-i * 0.2}s` } as CSSProperties} d={d} fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeDasharray="10 278" />)}
           </g>
@@ -205,14 +208,14 @@ export function S1Contradiction() {
           ))}
           <At c={O} x={140} y={104} z={Z} className="s1-r-obj"><Person shirt={palette.amber} skin={1} facing="left" carry="doc" /></At>
           <Packet path={queue} kind="doc" dur={16} scale={0.9} />
-          {[-70, 30].map((x, i) => { const p = sp(O, x, 122, Z + 16); return <g key={x} transform={`translate(${p.x} ${p.y})`}><g className="s1-stamp"><Stamp x={0} y={-6} text={i ? 'ON HOLD' : 'PENDING'} rot={-14} size={8} /></g></g> })}
+          {[-70, 30].map((x, i) => { const p = sp(O, x, 122, Z + 16); return <g key={x} transform={`translate(${p.x} ${p.y})`}><g className="s1-stamp"><Stamp x={0} y={-6} text={i ? 'ON HOLD' : 'PENDING'} color={i ? palette.coral : '#C99A3A'} rot={-14} size={8} /></g></g> })}
           <At c={O} x={-150} y={-12} z={Z} className="s1-extra"><Cabinet /></At>
           <At c={O} x={-150} y={30} z={Z} className="s1-extra"><Cabinet /></At>
           <At c={O} x={10} y={70} z={Z}><g className="s1-pile"><PaperPile n={5} w={24} d={30} accent={palette.coral} /></g></At>
           <At c={O} x={100} y={-60} z={Z}><g className="s1-pile"><PaperPile n={7} w={24} d={30} accent={palette.blue} /></g></At>
           <At c={O} x={150} y={-150} z={Z}><g className="s1-clock"><Clock r={15} /></g></At>
           <At c={O} x={-60} y={150} z={Z}><g className="s1-clock"><Clock r={11} post={10} /></g></At>
-          <At c={O} x={100} y={150} z={Z}><g className="s1-clock"><Clock r={11} ring={palette.red} post={10} /></g></At>
+          <At c={O} x={100} y={150} z={Z}><g className="s1-clock"><Clock r={11} ring={palette.coral} post={10} /></g></At>
           <At c={O} x={60} y={30} z={Z}><g className="s1-clock"><Clock r={17} ring={palette.coral} /></g></At>
           <At c={O} x={-150} y={70} z={Z}><g className="s1-clock"><Clock r={13} /></g></At>
         </g>

@@ -41,7 +41,9 @@ export function S6Live() {
 
   return (
     <Slide index={5} build={build} className="s6" label="Transition to the live demonstration">
-      <Head n="Live" kicker="Three suppliers. One tender." lines={['Does the cheapest supplier', 'always win?']} accent={1} />
+      <Head n="Live" kicker="Live demonstration" layout="center"
+        lines={['Three suppliers.', <><span className="mu">One decision. </span><span className="hl">Who deserves to win?</span></>]}
+        desc="Different quotation formats, different prices and different levels of compliance. Let's see how BidTrust evaluates them." />
       <Art w={W} h={H} grid gridOrigin={[800, 300]} label="Three supplier factories, Narmada, Deccan and Konkan, side by side, each marked with a question mark."
         html={<>
           {suppliers.map((s, i) => <Tag key={s} className="s6-name" x={SITES[i].x} y={SITES[i].y + 168} tone="paper" size={1.4}>{s}</Tag>)}

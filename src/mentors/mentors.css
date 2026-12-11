@@ -67,7 +67,8 @@
 .m-tag-violet .m-tag-in { background: #E7E2FA; } .m-tag-violet .m-dot { background: var(--violet); }
 .m-tag-mint .m-tag-in { background: #D5EFE5; } .m-tag-mint .m-dot { background: var(--mint); }
 .m-tag-amber .m-tag-in { background: #FCEBC4; } .m-tag-amber .m-dot { background: var(--amber); }
-.m-tag-red .m-tag-in { background: var(--red); color: #fff; } .m-tag-red .m-dot { background: #fff; }
+.m-tag-red .m-tag-in { background: var(--red); color: #fff; }
+.m-tag-coralsolid .m-tag-in { background: var(--coral); color: #fff; } .m-tag-red .m-dot { background: #fff; }
 .m-tag-ink .m-tag-in { background: var(--ink); color: #fff; } .m-tag-ink .m-dot { background: var(--coral); border-color: #fff; }
 .m-tag-plain .m-tag-in { background: none; border: 0; box-shadow: none; padding: 0; color: var(--slate); font-weight: 500; }
 .m-time { font-family: var(--f-head); letter-spacing: -.02em; font-weight: 700; }
@@ -147,8 +148,14 @@
   .m-back span, .m-bar .brand-name { display: none; }
 }
 @media (max-width: 900px) {
-  .m-art-box { container-type: normal; display: block; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
-  .m-art { --fit: 1120px; margin: auto 0; top: 50%; translate: 0 -50%; }
+  .m-art-box { display: block; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  /* Pan horizontally at a readable width, but never taller than the space left under the header. */
+  .m-art { --fit: max(100cqw, min(1120px, calc((100cqh - 24px) * var(--W) / var(--H)))); margin: auto 0; top: calc(50% + 10px); translate: 0 -50%; }
+  .m-desc { font-size: .86rem; }
+  .m-key { font-size: .72rem; gap: .3em .9em; }
+  .m-tag small { display: none; }
+  .s5 .m-proof-note { font-size: .6rem; }
+  .s5 .s5-proof { flex-wrap: nowrap; overflow-x: auto; }
   .m-art-box::before { content: 'Swipe to explore ›'; position: sticky; left: 0; display: block; width: max-content; font: 500 .7rem var(--f-mono); color: var(--slate); z-index: 2; }
   .s5-proof { gap: 6px; }
   .m-proof-note { width: 100%; }
@@ -315,3 +322,53 @@
 @keyframes m-halo { 0% { transform: scale(.96); opacity: .7; } 100% { transform: scale(1.12); opacity: 0; } }
 .is-offscreen .m-cta::before, .is-offscreen .m-cta::after { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .m-chev, .m-rise { opacity: .6; } }
+
+/* ── Editorial header: identifier, headline, description, colour key ─
+   Mirrors the main presentation: Space Grotesk headline with slate/coral accents,
+   Inter body copy (#3B4256), small square swatches in slate legend text. */
+.m-head.has-aside.is-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 30%); column-gap: clamp(24px, 4vw, 80px); align-items: end; }
+.m-head.is-below .m-aside { margin-top: clamp(2px, .6vh, 8px); }
+.m-head.is-center { align-items: center; text-align: center; }
+.m-head.is-center .m-aside { align-items: center; margin-top: clamp(2px, .6vh, 8px); }
+.m-head-main { display: flex; flex-direction: column; gap: clamp(4px, 1vh, 12px); min-width: 0; }
+.m-head.is-center .m-head-main { align-items: center; }
+.m-aside { display: flex; flex-direction: column; gap: clamp(8px, 1.4vh, 16px); padding-bottom: .35em; min-width: 0; }
+.m-head.is-side .m-aside { border-left: 1.5px solid rgba(32, 37, 54, .14); padding-left: clamp(14px, 1.4vw, 24px); }
+.m-desc { font-family: var(--f-body); font-size: clamp(.92rem, min(1.06vw, 1.95vh), 1.16rem); line-height: 1.5; color: #3B4256; max-width: 44ch; text-wrap: pretty; }
+.m-head.is-center .m-desc { max-width: 62ch; }
+.m-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45em 1.15em; font-family: var(--f-body); font-size: clamp(.74rem, min(.84vw, 1.55vh), .9rem); color: var(--slate); }
+.m-head.is-center .m-key { justify-content: center; }
+.m-key li { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap; }
+.m-key .sw { width: .8em; height: .8em; margin: 0; border-radius: 3px; border: 1px solid rgba(32, 37, 54, .55); vertical-align: 0; flex: none; }
+.m-key .sw.amber { background: var(--amber); }
+/* Accent spans inside headline lines (existing palette only). */
+.m-h .hl { color: var(--coral); }
+.m-h .mu { color: var(--slate); }
+.m-h .nv { color: var(--ink); }
+.m-line.is-accent .nv { color: var(--ink); }
+.m-line.is-accent .mu { color: var(--slate); }
+/* The outline numeral sits behind the side column: soften it there. */
+.m-slide:has(.m-head.is-side.has-aside) .m-bgnum { -webkit-text-stroke-color: rgba(32, 37, 54, .06); opacity: .8; }
+@media (max-width: 1100px) {
+  .m-head.has-aside.is-side { grid-template-columns: minmax(0, 1fr); }
+  .m-head.is-side .m-aside { border-left: 0; padding-left: 0; }
+}
+.m-head.is-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 32%); grid-template-areas: 'main desc' 'extra key'; column-gap: clamp(24px, 4vw, 80px); row-gap: clamp(6px, 1.2vh, 14px); align-items: end; }
+.m-head.is-split .m-head-main { grid-area: main; }
+.m-head.is-split .m-desc { grid-area: desc; }
+.m-head.is-split .m-extra { grid-area: extra; align-self: start; }
+.m-head.is-split .m-key { grid-area: key; align-self: start; }
+.m-head.is-split .m-desc, .m-head.is-split .m-key { border-left: 1.5px solid rgba(32, 37, 54, .14); padding-left: clamp(14px, 1.4vw, 24px); }
+.m-head.is-split .m-desc { padding-bottom: .2em; }
+.s5 .s5-proof { margin-top: 0; }
+@media (max-width: 1500px) { .s5 .m-proof { font-size: clamp(.68rem, .86vw, .9rem); padding: .4em .75em; } .s5 .s5-proof { gap: 8px; } .s5 .m-proof-note { width: 100%; } }
+@media (max-width: 1100px) { .m-head.is-split { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'desc' 'extra' 'key'; } .m-head.is-split .m-desc, .m-head.is-split .m-key { border-left: 0; padding-left: 0; } }
+/* Short projector screens (≤ 740 px tall): keep labels in proportion and give slide 5's diagram room. */
+@media (max-height: 740px) {
+  .m-tag { font-size: max(8.5px, calc(var(--u) * 13.5 * var(--s, 1))); }
+  .s5 .m-h { font-size: clamp(1.5rem, 5vh, 2.6rem); }
+  .s5 .m-proof { font-size: .7rem; padding: .32em .7em; }
+  .m-head.is-split { row-gap: 4px; }
+}
+/* With a side column, headlines are sized so two-line headlines stay on two lines. */
+.m-head.is-side.has-aside .m-h { font-size: clamp(1.8rem, min(3.35vw, 6.2vh), 4.25rem); }

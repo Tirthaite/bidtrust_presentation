@@ -120,7 +120,10 @@ export function S2Workflow() {
 
   return (
     <Slide index={1} build={build} label="Section 2: how procurement works today">
-      <Head n="02" kicker="How procurement works today" lines={['Where does the time go?']} />
+      <Head n="02" kicker="The existing system"
+        lines={['One quotation.', <><span className="mu">Multiple departments. </span><span className="hl">Repeated work.</span></>]}
+        desc="Supplier verification, compliance, technical evaluation and finance often work across fragmented documents and repeated handoffs."
+        keys={[{ tone: 'blue', label: 'Information flow', at: 0.8 }, { tone: 'amber', label: 'Departmental review', at: 2.1 }, { tone: 'coral', label: 'Delays and rework', at: 7.6 }]} />
       <Art w={W} h={H} label="Quotations arrive as PDF, Excel, WhatsApp and voice. A document moves by hand through supplier verification, compliance, technical and financial evaluation, collecting re-checks and waiting time at every handoff, then waits for approval. A revised quotation travels back to the start."
         html={<>
           {inputs.map((i) => <Tag key={i.label} className="s2-tag" x={i.tag.x} y={i.tag.y} tone="paper">{i.label}</Tag>)}
@@ -129,12 +132,9 @@ export function S2Workflow() {
           <Tag className="s2-wait" x={approval.c.x} y={approval.c.y - 176} tone="amber">awaiting sign-off</Tag>
           <Tag className="s2-revtag" x={(fin.x + sv.x) / 2} y={84} tone="coral" dot>revised quotation</Tag>
           <Tag className="s2-tag" x={20} y={700} tone="plain" align="left">Illustrative conventional workflow</Tag>
-          <span className="m-legend s2-legend" style={{ '--x': 1548, '--y': 652 } as CSSProperties}>
+          <span className="m-legend s2-legend" style={{ '--x': 1548, '--y': 664 } as CSSProperties}>
             <span><i className="sw work" />work</span>
             <span><i className="sw wait" />waiting</span>
-            <span><i className="sw line" />physical handoff</span>
-            <span><i className="sw dash" />email · chat</span>
-            <span><i className="sw rev" />revision</span>
           </span>
         </>}
         deco={<>
@@ -148,18 +148,18 @@ export function S2Workflow() {
         <Strip />
         {/* paths first, under the rooms */}
         <g className="s2-flows">
-          <Flow d={intake} state="idle" width={2} />
+          <Flow d={intake} state="active" color={palette.blue} width={2} />
           <path id="s2-intake" d={intake} fill="none" stroke="none" />
           {inputs.slice(0, 3).map((i, k) => <path key={k} d={`M${i.at.x + 40} ${i.at.y + 10} Q${(i.at.x + 330) / 2} ${i.at.y + 60} 330 470`} fill="none" stroke={INK} strokeWidth={1.4} strokeDasharray="4 5" opacity={0.55} />)}
           {conveyors.map((d, i) => (
             <g key={i}>
               <path d={d} fill="none" stroke="#D9D1C5" strokeWidth={16} strokeLinecap="round" />
               <path d={d} fill="none" stroke={INK} strokeWidth={1.4} strokeDasharray="1 9" strokeLinecap="round" opacity={0.6} />
-              <Flow d={d} state="idle" width={1.6} />
+              <Flow d={d} state="active" color={palette.blue} width={1.6} />
               <path id={`s2-conv-${i}`} d={d} fill="none" stroke="none" />
             </g>
           ))}
-          {arcs.map((d, i) => <Flow key={i} d={d} state="conditional" width={1.6} />)}
+          {arcs.map((d, i) => <Flow key={i} d={d} state="feedback" color={palette.blue} width={1.6} />)}
         </g>
         {arcs.map((d, i) => <Packet key={i} path={d} kind="text" dur={3.6} delay={i * 1.1} scale={0.85} />)}
 
@@ -198,7 +198,7 @@ export function S2Workflow() {
         <At c={{ x: approval.c.x + 92, y: approval.c.y + 48 }} className="s2-room"><Cabinet /></At>
         <At c={{ x: approval.c.x - 4, y: approval.c.y - 70 }}><g className="s2-wait"><Stamp x={0} y={0} text="PENDING" size={9} rot={-12} /></g></At>
         {/* status chips */}
-        <Chip x={rooms[2].c.x + 96} y={rooms[2].c.y - 118} text="review" tone="#DCE5FB" dot={palette.blue} delay={0.4} />
+        <Chip x={rooms[2].c.x + 96} y={rooms[2].c.y - 118} text="review" tone="#FCEBC4" dot={palette.amber} delay={0.4} />
         <Chip x={rooms[3].c.x + 70} y={rooms[3].c.y - 160} text="resend" tone="#FCD9CF" dot={palette.coral} delay={1.3} />
         <Chip x={rooms[1].c.x + 88} y={rooms[1].c.y - 128} text="pending" tone="#FCEBC4" dot={palette.amber} delay={2.1} />
         {/* duplicated files: the same quotation copied into every department */}
