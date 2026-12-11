@@ -5,6 +5,7 @@ import { Art, Tag } from '../Art'
 import { Slide, Head, type Build } from '../Deck'
 import { At, AuditLog, Barrier, Module, Padlock, Person, SimPO, sp, wd, type Glyph } from '../art/kit'
 import { intelligence, proof } from '../data'
+import { Glow, Mark, Rings, Trail } from '../art/deco'
 
 const W = 1600, H = 700
 const O = { x: 0, y: 0 }
@@ -125,6 +126,17 @@ export function S5Authority() {
           <Tag className="s5-po-tag" x={l3(110, -5, top(L3)).x + 12} y={l3(110, -5, top(L3)).y + 42} tone="mint" size={0.88} dot>simulated PO</Tag>
           <Tag className="s5-l3-tag" x={l3(95, -40, top(L3)).x + 12} y={l3(95, -40, top(L3)).y - 92} tone="paper" size={0.88}>audit trail</Tag>
           <Tag className="s5-l3-tag" x={slot.x - 38} y={slot.y - 104} tone="red" size={0.84}>no automatic authorisation</Tag>
+        </>}
+        deco={<>
+          <Glow x={L1.c.x} y={L1.c.y} rx={360} color={palette.coral} opacity={0.15} />
+          <Glow x={L2.c.x} y={L2.c.y - 20} rx={340} color={palette.blue} opacity={0.17} />
+          <Glow x={L3.c.x} y={L3.c.y - 50} rx={280} color={palette.amber} opacity={0.24} breathe />
+          {/* authority rises from understanding to decision */}
+          <Trail d={`M120 300 C 300 170, 620 180, 760 150 S 1100 60, 1250 70`} color={palette.amber} opacity={0.55} arrow slow />
+          <Mark x={40} y={300} code="L1" />
+          <Mark x={600} y={150} code="L2" />
+          <Mark x={1160} y={46} code="L3" />
+          <Mark x={1566} y={640} />
         </>}>
 
         {/* Layer 1 */}
@@ -186,6 +198,7 @@ export function S5Authority() {
           <At c={O} x={ws(95, -40)[0]} y={ws(95, -40)[1]} z={top(L3)} className="s5-l3-obj"><AuditLog /></At>
         </g>
 
+        <At c={sp(L3.c, ...ws(5, 10), top(L3))}><Rings x={0} y={0} r={70} color={palette.amber} opacity={0.6} /></At>
         {/* connections */}
         <g className="s5-flows">
           <Flow d={EVID} state="active" color={palette.coral} width={2.2} />

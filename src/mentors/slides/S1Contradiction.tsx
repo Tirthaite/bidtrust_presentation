@@ -2,12 +2,13 @@
 import { Flow, Packet, Plate, Shadow, Prism, PaperPile, PdfQuote, Footprint, palette, INK, leftPlane } from '../../components/isometric'
 import { Art, Tag } from '../Art'
 import { Slide, Head, type Build } from '../Deck'
-import { At, AiCore, Antenna, Building, Clock, Laptop, PayPhone, Person, ServerRack, Bubble, sp, wd } from '../art/kit'
+import { Blueprint, Chip, Glow, Mark, Rings, Ruler, Stamp, Trail } from '../art/deco'
+import { At, AiCore, Antenna, Building, Cabinet, Clock, Laptop, PayPhone, Person, ServerRack, Bubble, sp, wd } from '../art/kit'
 
 const W = 1600, H = 720
-const L = { x: 410, y: 420 }
-const R = { x: 1190, y: 420 }
-const K = 1.14
+const L = { x: 420, y: 400 }
+const R = { x: 1180, y: 400 }
+const K = 1.18
 const O = { x: 0, y: 0 }
 const S = 170
 const Z = 10
@@ -21,6 +22,24 @@ const fast = [
   wd(O, [[40, 20, Z], [70, 20, Z], [70, 110, Z], [120, 110, Z]], 14),
 ]
 const queue = wd(O, [[-150, 122, Z], [150, 122, Z]])
+// Information leaves the fast world and lands in the slow one.
+const HANDOVER = 'M640 220 C 730 96, 870 96, 962 214'
+
+function Hourglass() {
+  return (
+    <g>
+      <circle r={30} fill={INK} transform="translate(2.5 2.5)" />
+      <circle r={30} fill="#fff" stroke={INK} strokeWidth={2} />
+      <circle r={24} fill="none" stroke={INK} strokeWidth={0.8} strokeDasharray="1 4" />
+      <path d="M-10 -15 H10 M-10 15 H10" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
+      <path d="M-8 -15 Q-8 -3 0 0 Q8 -3 8 -15 Z" fill={palette.amber} stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
+      <path d="M-8 15 Q-8 3 0 0 Q8 3 8 15 Z" fill="#fff" stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
+      <path d="M-6 15 Q0 7 6 15 Z" fill={palette.amber} />
+      <path className="m-glow ambient-css" d="M0 0 V12" stroke={palette.amber} strokeWidth={1.6} strokeDasharray="1.5 2.5" />
+    </g>
+  )
+}
+
 
 function Calendar() {
   return (
@@ -52,7 +71,12 @@ export function S1Contradiction() {
     tl.from(q('.s1-pile'), { scaleY: 0, transformOrigin: '50% 100%', stagger: 0.25, duration: 1, ease: 'power2.inOut' }, 1.3)
     tl.from(q('.s1-clock'), { scale: 0, transformOrigin: '50% 100%', stagger: 0.42, duration: 0.5, ease: 'back.out(2.2)' }, 1.8)
     tl.from(q('.s1-tag'), { opacity: 0, y: 10, stagger: 0.08, duration: 0.4 }, 1.5)
-    tl.from(q('.s1-time'), { opacity: 0, y: 16, scale: 0.9, stagger: 0.55, duration: 0.6, ease: 'back.out(1.6)' }, 2.6)
+    tl.from(q('.s1-time'), { opacity: 0, y: 16, scale: 0.9, stagger: 0.55, duration: 0.6, ease: 'back.out(1.6)' }, 2.2)
+    tl.from(q('.s1-run-l'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.35, ease: 'power2.out' }, 2.4)
+    tl.from(q('.s1-run-r'), { scaleX: 0, transformOrigin: '0% 50%', duration: 2.6, ease: 'none' }, 2.9)
+    tl.from(q('.s1-medal'), { scale: 0, rotate: -40, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2)' }, 0.9)
+    tl.from(q('.s1-extra'), { y: -24, stagger: 0.08, duration: 0.6, ease: 'power2.out' }, 1.2)
+    tl.from(q('.s1-stamp'), { scale: 1.8, opacity: 0, transformOrigin: '50% 50%', stagger: 0.3, duration: 0.3, ease: 'power3.in' }, 2.4)
   }
 
   const l = (x: number, y: number, z = 0) => sp(L, x, y, z, K)
@@ -69,10 +93,38 @@ export function S1Contradiction() {
           <Tag className="s1-tag" x={r(70, -110, 150).x + 30} y={r(70, -110, 150).y - 24} tone="paper" dot>tender documents</Tag>
           <Tag className="s1-tag" x={r(-60, 170).x - 40} y={r(-60, 170).y + 8} tone="amber" dot>pending approvals</Tag>
           <Tag className="s1-tag" x={r(-100, -95, 172).x} y={r(-100, -95, 172).y - 12} tone="paper">procurement</Tag>
-          <Tag className="s1-time m-time" x={L.x} y={690} tone="ink" size={1.55}>seconds</Tag>
-          <Tag className="s1-time m-time" x={R.x} y={690} tone="red" size={1.55}>weeks</Tag>
+          <Tag className="s1-time m-time" x={L.x - 236} y={666} tone="ink" size={1.45}>seconds</Tag>
+          <Tag className="s1-time m-time" x={R.x - 236} y={666} tone="red" size={1.45}>weeks</Tag>
+        </>}
+        deco={<>
+          <Glow x={L.x} y={L.y + 40} rx={470} color={palette.blue} opacity={0.2} breathe />
+          <Glow x={L.x - 20} y={L.y - 40} rx={220} color={palette.mint} opacity={0.14} />
+          <Glow x={R.x} y={R.y + 40} rx={470} color="#E39A72" opacity={0.14} />
+          <Blueprint c={{ x: L.x, y: L.y + 12 }} w={S * 2 * K + 70} double opacity={0.3} />
+          <Blueprint c={{ x: R.x, y: R.y + 12 }} w={S * 2 * K + 70} double opacity={0.3} />
+          <Mark x={56} y={58} code="LIVE · 00:02" />
+          <Mark x={1440} y={652} code="DAY 21" />
+          <Mark x={56} y={560} />
+          <Mark x={1548} y={70} />
+          <Trail d={HANDOVER} color={palette.blue} opacity={0.55} arrow slow />
         </>}>
-        <path d="M800 120 V680" stroke={INK} strokeWidth={1.5} strokeDasharray="3 7" opacity={0.35} />
+        {/* time axis between the two worlds */}
+        <path d="M800 140 V610" stroke={INK} strokeWidth={1.2} strokeDasharray="2 6" opacity={0.4} />
+        {Array.from({ length: 13 }, (_, i) => <path key={i} d={`M${i % 4 === 0 ? 792 : 796} ${150 + i * 38} H${i % 4 === 0 ? 808 : 804}`} stroke={INK} strokeWidth={1} opacity={0.35} />)}
+        <g transform="translate(800 392)"><g className="s1-medal"><Hourglass /></g></g>
+        <Ruler x0={L.x - 150} x1={L.x + 230} y={666} ticks={['0 s', '1 s', '2 s']} fill={1} color={palette.mint} className="s1-run-l" />
+        <Ruler x0={R.x - 150} x1={R.x + 230} y={666} ticks={['wk 1', 'wk 2', 'wk 3', 'wk 4', 'wk 5', 'wk 6']} fill={0.84} color={palette.red} className="s1-run-r" />
+        <Packet path={HANDOVER} kind="doc" dur={6} scale={0.9} />
+        <Packet path={HANDOVER} kind="record" dur={6} delay={3} scale={0.9} />
+        {/* drifting micro-badges: the fast world is busy and light */}
+        <Chip x={140} y={196} text="AI" tone="#E7E2FA" dot={palette.violet} />
+        <Chip x={292} y={118} text="API" tone="#D5EFE5" dot={palette.mint} delay={1.2} />
+        <Chip x={560} y={102} text="msg" tone="#DCE5FB" dot={palette.blue} delay={2.1} />
+        <Chip x={690} y={300} text="sync" delay={0.6} />
+        {/* the slow world carries open items */}
+        <Chip x={1370} y={112} text="pending" tone="#FCEBC4" dot={palette.amber} delay={0.8} />
+        <Chip x={1520} y={196} text="v3" delay={1.8} />
+        <Chip x={1488} y={300} text="sign-off ?" tone="#F6D2D2" dot={palette.red} delay={2.6} />
 
         {/* ── Left: the fast world ─────────────────────────────────── */}
         <g transform={`translate(${L.x} ${L.y}) scale(${K})`}>
@@ -95,6 +147,12 @@ export function S1Contradiction() {
           <At c={O} x={60} y={135} z={Z} className="s1-l-obj"><Person shirt={palette.coral} carry="phone" pose="walk" skin={1} /></At>
           <At c={O} x={150} y={80} z={Z} className="s1-l-obj"><Person shirt={palette.mint} skin={2} facing="right" pose="point" /></At>
           <At c={O} x={120} y={110} z={Z} className="s1-l-obj"><Person shirt={palette.violet} skin={3} pose="walk" facing="right" carry="phone" /></At>
+          <g transform={`translate(${sp(O, 0, -10, Z).x} ${sp(O, 0, -10, Z).y})`}><Rings x={0} y={0} r={62} color={palette.violet} opacity={0.6} /></g>
+          {[[-40, -60, 150], [36, -70, 168], [70, -10, 140]].map(([x, y, z], i) => (
+            <At key={i} c={O} x={x} y={y} z={z}><g className="m-float ambient-css" style={{ animationDelay: `${i * 0.9}s` }}><Prism x={-5} y={-5} w={10} d={10} h={10} t={[palette.violet, palette.blue, palette.mint][i]} sw={1.3} /></g></At>
+          ))}
+          {/* speed lines behind the walker */}
+          <At c={O} x={60} y={135} z={Z + 22}><g opacity={0.5}>{[0, 6, 12].map((dy) => <path key={dy} d={`M${-30 - dy} ${-10 + dy} H${-14 - dy / 2}`} stroke={INK} strokeWidth={1.6} strokeLinecap="round" />)}</g></At>
           {/* floating confirmations */}
           <At c={O} x={-30} y={118} z={150}><g className="s1-bubble"><Bubble text="₹ paid" fill={palette.mint} /></g></At>
           <At c={O} x={110} y={20} z={96}><g className="s1-bubble"><Bubble text="sent" /></g></At>
@@ -138,7 +196,14 @@ export function S1Contradiction() {
           ))}
           <At c={O} x={140} y={104} z={Z} className="s1-r-obj"><Person shirt={palette.amber} skin={1} facing="left" carry="doc" /></At>
           <Packet path={queue} kind="doc" dur={16} scale={0.9} />
+          {[-70, 30].map((x, i) => { const p = sp(O, x, 122, Z + 16); return <g key={x} transform={`translate(${p.x} ${p.y})`}><g className="s1-stamp"><Stamp x={0} y={-6} text={i ? 'ON HOLD' : 'PENDING'} rot={-14} size={8} /></g></g> })}
+          <At c={O} x={-150} y={-12} z={Z} className="s1-extra"><Cabinet /></At>
+          <At c={O} x={-150} y={30} z={Z} className="s1-extra"><Cabinet /></At>
+          <At c={O} x={10} y={70} z={Z}><g className="s1-pile"><PaperPile n={5} w={24} d={30} accent={palette.coral} /></g></At>
+          <At c={O} x={100} y={-60} z={Z}><g className="s1-pile"><PaperPile n={7} w={24} d={30} accent={palette.blue} /></g></At>
           <At c={O} x={150} y={-150} z={Z}><g className="s1-clock"><Clock r={15} /></g></At>
+          <At c={O} x={-60} y={150} z={Z}><g className="s1-clock"><Clock r={11} post={10} /></g></At>
+          <At c={O} x={100} y={150} z={Z}><g className="s1-clock"><Clock r={11} ring={palette.red} post={10} /></g></At>
           <At c={O} x={60} y={30} z={Z}><g className="s1-clock"><Clock r={17} ring={palette.coral} /></g></At>
           <At c={O} x={-150} y={70} z={Z}><g className="s1-clock"><Clock r={13} /></g></At>
         </g>

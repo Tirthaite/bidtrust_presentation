@@ -20,8 +20,8 @@ export type Build = (tl: gsap.core.Timeline, q: Q) => void
 
 const reducedQuery = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
 
-interface DeckCtx { reduced: boolean; register: (i: number, el: HTMLElement | null) => void }
-const Ctx = createContext<DeckCtx>({ reduced: false, register: () => {} })
+interface DeckCtx { reduced: boolean; active: number; register: (i: number, el: HTMLElement | null) => void }
+const Ctx = createContext<DeckCtx>({ reduced: false, active: 0, register: () => {} })
 
 export function Deck({ children }: { children: ReactNode }) {
   const deck = useRef<HTMLDivElement>(null)
@@ -109,7 +109,7 @@ export function Deck({ children }: { children: ReactNode }) {
 
   const s = slides[active]
   return (
-    <Ctx.Provider value={{ reduced, register }}>
+    <Ctx.Provider value={{ reduced, active, register }}>
       <div className={`m-app ${fs ? 'is-fs' : ''} ${reduced ? 'is-reduced' : ''}`} style={{ '--slide-bg': s.bg } as CSSProperties}>
         <header className="m-bar">
           <a className="brand" href="../" title="Back to the full presentation">
@@ -149,9 +149,11 @@ export function Deck({ children }: { children: ReactNode }) {
 /** One full-screen section with an entry timeline. */
 export function Slide({ index, build, className = '', label, children }: { index: number; build?: Build; className?: string; label: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
-  const { reduced, register } = useContext(Ctx)
+  const { reduced, active, register } = useContext(Ctx)
   const buildRef = useRef(build)
   buildRef.current = build
+  // play() is set by the layout effect below; the deck's active index and the observer both call it.
+  const play = useRef<() => void>(() => {})
 
   useLayoutEffect(() => {
     register(index, ref.current)
@@ -165,21 +167,30 @@ export function Slide({ index, build, className = '', label, children }: { index
       const q = gsap.utils.selector(el)
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out', duration: 0.7 } })
       // Shared entry: kicker, headline lines, then the illustration settles in.
-      tl.from(q('.m-head .kicker, .m-head .m-line, .m-head .m-extra'), { y: 26, opacity: 0, stagger: 0.09, duration: 0.6 }, 0)
-      tl.from(q('.m-art'), { y: 34, scale: 0.97, transformOrigin: '50% 60%', duration: 0.9, ease: 'power3.out' }, 0.05)
+      const from = (sel: string, vars: gsap.TweenVars, at: number) => { const t = q(sel); if (t.length) tl.from(t, vars, at) }
+      from('.m-head .kicker, .m-head .m-line, .m-head .m-extra', { y: 26, opacity: 0, stagger: 0.09, duration: 0.6 }, 0)
+      from('.m-art', { y: 34, scale: 0.97, transformOrigin: '50% 60%', duration: 0.9, ease: 'power3.out' }, 0.05)
+      from('.m-deco', { opacity: 0, duration: 1.2, ease: 'power1.out' }, 0.25)
+      from('.m-frame .c', { opacity: 0, scale: 0.6, stagger: 0.05, duration: 0.5 }, 0.1)
+      from('.m-bgnum', { opacity: 0, x: 30, duration: 1.1, ease: 'power3.out' }, 0.1)
       buildRef.current?.(tl, q)
       if (reduced) { tl.progress(1); return }
 
       let played = false
+      play.current = () => {
+        if (played) return
+        played = true
+        el.classList.add('is-on')
+        el.classList.remove('is-offscreen')
+        svgs().forEach((s) => s.unpauseAnimations?.())
+        tl.restart()
+      }
+      if (el.getBoundingClientRect().top < innerHeight * 0.5 && el.getBoundingClientRect().bottom > innerHeight * 0.5) play.current()
+      // The observer resets a slide once it has fully left, and backs up the active-index trigger.
       const io = new IntersectionObserver((entries) => {
         for (const e of entries) {
-          if (e.intersectionRatio >= 0.45 && !played) {
-            played = true
-            el.classList.add('is-on')
-            el.classList.remove('is-offscreen')
-            svgs().forEach((s) => s.unpauseAnimations?.())
-            tl.restart()
-          } else if (e.intersectionRatio === 0 && !e.isIntersecting) {
+          if (e.intersectionRatio >= 0.45) play.current()
+          else if (e.intersectionRatio === 0 && !e.isIntersecting) {
             played = false
             el.classList.remove('is-on')
             el.classList.add('is-offscreen')
@@ -189,13 +200,21 @@ export function Slide({ index, build, className = '', label, children }: { index
         }
       }, { threshold: [0, 0.45] })
       io.observe(el)
-      return () => io.disconnect()
+      return () => { io.disconnect(); play.current = () => {} }
     }, el)
     return () => ctx.revert()
   }, [reduced])
 
+  // Primary trigger: the deck's active slide (updated on every scroll frame).
+  useEffect(() => { if (active === index) play.current() }, [active, index])
+
   return (
     <section ref={ref} id={slides[index].slug} className={`m-slide is-offscreen ${className}`} style={{ '--bg': slides[index].bg } as CSSProperties} aria-label={label}>
+      <div className="m-frame" aria-hidden>
+        <i className="c tl" /><i className="c tr" /><i className="c bl" /><i className="c br" />
+        <span className="m-bgnum">{index < slides.length - 1 ? String(index + 1).padStart(2, '0') : 'Live'}</span>
+        <span className="m-ruler" />
+      </div>
       {children}
     </section>
   )
