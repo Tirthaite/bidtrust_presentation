@@ -1,7 +1,8 @@
 /** Section 4: from full-document reasoning to Superlinked-powered retrieval. */
-import { Flow, Packet, Plate, Shadow, Token, Cyl, PdfQuote, TenderBinder, Scanner, Footprint, palette } from '../../components/isometric'
+import { Flow, Packet, Plate, Shadow, Token, Cyl, PdfQuote, TenderBinder, Scanner, Footprint, palette, INK } from '../../components/isometric'
 import { Art, Tag } from '../Art'
 import { Slide, Head, type Build } from '../Deck'
+import { Blueprint, Chip, Glow, Mark, Trail } from '../art/deco'
 import { At, Bubble, Chunk, ClauseCard, Gauge, LlmBox, Module, Person, VerifyGate, sp, wd } from '../art/kit'
 
 const W = 1600, H = 640
@@ -64,6 +65,11 @@ export function S4Retrieval() {
     tl.from(q('.gate-beam'), { opacity: 0.2, duration: 0.25, repeat: 2, yoyo: true }, 7.6)
     tl.from(q('.s4-clause'), { y: 40, scale: 0.6, transformOrigin: '50% 100%', duration: 0.6, ease: 'back.out(1.8)' }, 8.0)
     tl.from(q('.s4-found'), { opacity: 0, y: 12, duration: 0.45 }, 8.3)
+    tl.from(q('.s4-v-a'), { opacity: 0, y: 8, duration: 0.35 }, 2.3)
+    tl.from(q('.s4-v-b'), { opacity: 0, y: 8, duration: 0.35 }, 4.7)
+    tl.from(q('.s4-v-c'), { opacity: 0, y: 8, duration: 0.35 }, 8.5)
+    tl.from(q('.s4-step-1'), { opacity: 0, duration: 0.5 }, 2.3)
+    tl.from(q('.s4-step-2'), { opacity: 0, duration: 0.5 }, 4.7)
   }
 
   const a = (x: number, y: number, z = 0) => sp(A, x, y, z)
@@ -94,7 +100,33 @@ export function S4Retrieval() {
           <Tag className="s4-c-tag" x={C.x + cx.gate + 14} y={C.y + 64} tone="mint" dot size={0.92}>evidence verified</Tag>
           <Tag className="s4-found is-big" x={C.x + 132} y={C.y - 162} tone="ink" dot sub={<span style={{ color: '#C9CEDA' }}>mandatory · source page cited</span>}>critical compliance clause</Tag>
           <Tag className="s4-c-tag" x={C.x - 20} y={C.y + 186} tone="coral" dot size={0.88}>Superlinked SIE powers OCR, embeddings and reranking</Tag>
+          <Tag className="s4-v-a" x={A.x} y={612} tone="red" dot size={0.92}>unverified</Tag>
+          <Tag className="s4-v-b" x={B.x} y={612} tone="amber" dot size={0.92}>incomplete</Tag>
+          <Tag className="s4-v-c" x={C.x + 210} y={612} tone="mint" dot size={0.92}>verified</Tag>
+        </>}
+        deco={<>
+          <Glow x={A.x} y={A.y} rx={260} color={palette.red} opacity={0.07} />
+          <Glow x={B.x} y={B.y} rx={280} color={palette.violet} opacity={0.12} />
+          <Glow x={C.x} y={C.y} rx={360} color={palette.coral} opacity={0.2} breathe />
+          <Blueprint c={{ x: A.x, y: A.y + 10 }} w={262} opacity={0.24} />
+          <Blueprint c={{ x: B.x, y: B.y + 10 }} w={282} opacity={0.24} />
+          <Blueprint c={{ x: C.x, y: C.y + 10 }} w={342} opacity={0.3} double />
+          <Mark x={40} y={190} code="A" />
+          <Mark x={510} y={190} code="B" />
+          <Mark x={1010} y={190} code="C" />
+          <Mark x={1566} y={560} />
         </>}>
+        {/* journey between the three stages */}
+        <g className="s4-step-1"><Trail d={`M${A.x + 160} 96 H${B.x - 140}`} color={INK} opacity={0.5} arrow /></g>
+        <g className="s4-step-2"><Trail d={`M${B.x + 132} 96 H${C.x - 200}`} color={palette.coral} opacity={0.7} arrow /></g>
+        {/* stage A: tokens spilling past the limit */}
+        <Chip x={A.x + 150} y={232} text="tok" tone="#F6D2D2" delay={0.3} size={9.5} />
+        <Chip x={A.x + 190} y={282} text="tok" tone="#F6D2D2" delay={1.4} size={9.5} />
+        <Chip x={A.x - 170} y={250} text="60 pp" delay={0.8} size={9.5} />
+        {/* stage B: similarity scores */}
+        <Chip x={B.x + 112} y={340} text="0.82" tone="#FCEBC4" delay={0.5} size={9.5} />
+        <Chip x={B.x + 58} y={318} text="0.79" tone="#FCEBC4" delay={1.6} size={9.5} />
+        <Chip x={B.x - 56} y={384} text="0.41" tone="#F6D2D2" delay={2.2} size={9.5} />
 
         {/* ── A ─────────────────────────────────────────────────────── */}
         <g transform={`translate(${A.x} ${A.y})`}><g className="s4-a">

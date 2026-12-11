@@ -1,8 +1,10 @@
 /** Section 3: the departments become a connected agentic system. */
-import { Flow, Token, PdfQuote, Spreadsheet, Phone, VoiceDevice, Workstation, SuperlinkedEngine, SupervisorTower, ApprovalConsole, ENGINE_PORTS, curveD, palette, type Role } from '../../components/isometric'
+import { Flow, Packet, Cyl, Token, PdfQuote, Spreadsheet, Phone, VoiceDevice, Workstation, SuperlinkedEngine, SupervisorTower, ApprovalConsole, ENGINE_PORTS, curveD, palette, type Role } from '../../components/isometric'
 import { Art, Tag } from '../Art'
 import { Slide, Head, type Build } from '../Deck'
+import type { CSSProperties } from 'react'
 import { At, Lamp, Person, Room } from '../art/kit'
+import { Glow, Mark, Rings } from '../art/deco'
 
 const W = 1600, H = 720
 const O = { x: 0, y: 0 }
@@ -36,6 +38,8 @@ const P_IN = inputs.map((i) => curveD({ x: i.at.x + 30, y: i.at.y + 12 }, inPort
 const P_EV = curveD(outPort, left(VAL.c), 0.5)
 const P_PAR = [RFI, TECH, FIN].map((a) => curveD(right(VAL.c), left(a.c), 0.5))
 const P_OUT = [RFI, TECH, FIN].map((a) => curveD(right(a.c), { x: TOWER.x - 70, y: TOWER.y + 8 }, 0.5))
+const STORE = { x: 478, y: 625 }
+const P_STORE = curveD({ x: ENG.x + 30, y: ENG.y + 70 }, { x: STORE.x - 30, y: STORE.y - 20 }, 0.5)
 const P_APP = curveD({ x: TOWER.x + 66, y: TOWER.y + 10 }, { x: APPR.x - 74, y: APPR.y + 4 }, 0.5)
 
 export function S3Agents() {
@@ -50,6 +54,9 @@ export function S3Agents() {
     tl.from(q('.s3-in'), { y: -40, stagger: 0.06, duration: 0.5, ease: 'back.out(1.6)' }, 1.6)
     tl.from(q('.s3-flows'), { opacity: 0, duration: 0.6 }, 2.0)
     tl.from(q('.s3-name'), { opacity: 0, y: 8, stagger: 0.05, duration: 0.35 }, 2.0)
+    tl.from(q('.s3-group'), { opacity: 0, scale: 0.92, transformOrigin: '50% 50%', duration: 0.7 }, 1.7)
+    tl.from(q('.s3-store-disc'), { scaleY: 0, transformOrigin: '50% 100%', stagger: 0.1, duration: 0.35, ease: 'back.out(2)' }, 2.2)
+    tl.from(q('.s3-legend'), { opacity: 0, y: 8, duration: 0.4 }, 2.4)
 
     // 2. First evaluation: read once, validate, then evaluate in parallel.
     const L = (id: string) => q(`.s3-lamp-${id} circle:last-child`)
@@ -99,15 +106,35 @@ export function S3Agents() {
           <Tag className="s3-name" x={150} y={612} tone="paper">Multimodal inputs</Tag>
           <Tag className="s3-name" x={ENG.x} y={548} tone="coral" sub="Superlinked SIE">Shared extraction</Tag>
           <Tag className="s3-name" x={VAL.c.x} y={VAL.c.y + 94} tone="blue" dot>{VAL.name}</Tag>
-          {[RFI, TECH, FIN].map((a) => <Tag key={a.id} className="s3-name" x={a.c.x + 100} y={a.c.y - 14} tone="blue" dot align="left">{a.name}</Tag>)}
-          {[RFI, TECH].map((a) => <Tag key={a.id} className="s3-reused" x={a.c.x + 100} y={a.c.y + 20} tone="violet" align="left">reused</Tag>)}
-          <Tag className="s3-reused" x={VAL.c.x} y={VAL.c.y + 128} tone="violet">reused</Tag>
-          <Tag className="s3-rerun" x={FIN.c.x + 100} y={FIN.c.y + 20} tone="coral" align="left">re-evaluated</Tag>
+          {[RFI, TECH, FIN].map((a) => <Tag key={a.id} className="s3-name" x={a.c.x + 100} y={a.c.y - 16} tone="blue" dot align="left">{a.name}</Tag>)}
+          {[RFI, TECH].map((a) => <Tag key={a.id} className="s3-reused" x={a.c.x + 100} y={a.c.y + 26} tone="violet" align="left">reused</Tag>)}
+          <Tag className="s3-reused" x={VAL.c.x} y={VAL.c.y + 134} tone="violet">reused</Tag>
+          <Tag className="s3-rerun" x={FIN.c.x + 100} y={FIN.c.y + 26} tone="coral" align="left">re-evaluated</Tag>
           <Tag className="s3-parallel" x={895} y={96} tone="ink">parallel evaluation</Tag>
           <Tag className="s3-name" x={TOWER.x} y={TOWER.y + 92} tone="paper" dot>Decision engine</Tag>
           <Tag className="s3-name" x={APPR.x} y={APPR.y + 88} tone="amber" dot>Human approval</Tag>
           <Tag className="s3-revtag" x={110} y={208} tone="coral" dot>price-only revision</Tag>
+          <Tag className="s3-name" x={STORE.x} y={STORE.y + 46} tone="violet" size={0.9} dot>shared facts</Tag>
+          <span className="m-legend s3-legend" style={{ '--x': 1560, '--y': 688 } as CSSProperties}>
+            <span><i className="sw run" />running</span>
+            <span><i className="sw done" />done</span>
+            <span><i className="sw reuse" />reused</span>
+          </span>
+        </>}
+        deco={<>
+          <Glow x={ENG.x} y={ENG.y} rx={260} color={palette.coral} opacity={0.13} />
+          <Glow x={895} y={420} rx={330} ry={380} color={palette.blue} opacity={0.17} breathe />
+          <Glow x={APPR.x} y={APPR.y} rx={200} color={palette.amber} opacity={0.18} />
+          {/* parallel group outline */}
+          <g className="s3-group" opacity={0.5}>
+            <rect x={760} y={118} width={430} height={580} rx={40} fill="none" stroke={palette.blue} strokeWidth={1.4} strokeDasharray="2 7" />
+            <path d="M760 160 V118 H802 M1190 656 V698 H1148" fill="none" stroke={palette.blue} strokeWidth={2} />
+          </g>
+          <Mark x={40} y={60} code="INPUTS" />
+          <Mark x={1300} y={150} code="DECISION" />
+          <Mark x={1560} y={300} />
         </>}>
+        <Rings x={ENG.x} y={ENG.y - 6} r={92} color={palette.coral} opacity={0.4} />
         {/* idle connections */}
         <g className="s3-flows">
           {P_IN.map((d, i) => <g key={i}><Flow d={d} state="idle" width={1.6} /><path id={`s3-in-${i}`} d={d} fill="none" stroke="none" /></g>)}
@@ -128,6 +155,11 @@ export function S3Agents() {
         <At c={inputs[2].at} s={0.6} className="s3-in"><Phone /></At>
         <At c={inputs[3].at} s={0.58} className="s3-in"><VoiceDevice /></At>
 
+        <Flow d={P_STORE} state="reused" color={palette.violet} arrow="none" />
+        <At c={STORE}>
+          {[0, 1, 2].map((k) => <g key={k}><g className="s3-store-disc"><Cyl z={k * 14} r={22} h={12} t={k === 2 ? 'violet' : 'neutral'} /></g></g>)}
+        </At>
+        {P_IN.map((d, i) => <Packet key={i} path={d} kind={(['doc', 'record', 'text', 'audio'] as const)[i]} dur={2.4} delay={i * 0.6} scale={0.8} />)}
         <At c={ENG} s={ES} className="s3-sys"><SuperlinkedEngine state="structure" /></At>
         <At c={TOWER} s={0.86} className="s3-sys"><SupervisorTower /></At>
         <At c={APPR} s={0.8} className="s3-sys"><ApprovalConsole /></At>

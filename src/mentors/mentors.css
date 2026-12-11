@@ -186,3 +186,58 @@
 .s6 .m-h { align-items: center; }
 .m-proof b.is-from { color: var(--slate); }
 .m-proof-arrow { width: 1.1em; height: 1.1em; align-self: center; margin: 0 -.2em; color: var(--coral); stroke-width: 2.6; }
+
+/* ── Presentation framing (every slide) ─────────────────────────────── */
+.m-frame { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.m-frame .c { position: absolute; width: 22px; height: 22px; border: 0 solid rgba(32, 37, 54, .32); }
+.m-frame .tl { left: 14px; top: calc(var(--bar) + 6px); border-width: 1.5px 0 0 1.5px; }
+.m-frame .tr { right: calc(var(--rail) + 4px); top: calc(var(--bar) + 6px); border-width: 1.5px 1.5px 0 0; }
+.m-frame .bl { left: 14px; bottom: 34px; border-width: 0 0 1.5px 1.5px; }
+.m-frame .br { right: calc(var(--rail) + 4px); bottom: 34px; border-width: 0 1.5px 1.5px 0; }
+/* Oversized outline numeral, top right: the slide's quiet signature. */
+.m-bgnum {
+  position: absolute; right: calc(var(--rail) + 2.4vw); top: calc(var(--bar) - 1vh);
+  font-family: var(--f-head); font-weight: 700; letter-spacing: -.06em; line-height: 1;
+  font-size: clamp(7rem, min(15vw, 26vh), 17rem);
+  color: transparent; -webkit-text-stroke: 1.5px rgba(32, 37, 54, .085);
+  background: repeating-linear-gradient(135deg, rgba(32, 37, 54, .045) 0 1.5px, transparent 1.5px 9px); -webkit-background-clip: text; background-clip: text;
+}
+/* Bottom ruler: hairline with fine ticks, like a drawing border. */
+.m-ruler { position: absolute; left: 92px; right: calc(var(--rail) + 30px); bottom: 22px; height: 7px; border-bottom: 1px solid rgba(32, 37, 54, .16); background: repeating-linear-gradient(90deg, rgba(32, 37, 54, .16) 0 1px, transparent 1px 24px) bottom / 100% 5px no-repeat, repeating-linear-gradient(90deg, rgba(32, 37, 54, .22) 0 1px, transparent 1px 120px) bottom / 100% 7px no-repeat; }
+.m-slide > :not(.m-frame) { position: relative; z-index: 1; }
+/* Kicker rule: a hairline that carries the eye from the section label into the slide. */
+.m-head .kicker::after { content: ''; display: inline-block; width: clamp(40px, 9vw, 180px); height: 1px; margin-left: 4px; background: linear-gradient(90deg, rgba(32, 37, 54, .35), rgba(32, 37, 54, 0)); }
+.s6 .m-head .kicker::before { content: ''; display: inline-block; width: clamp(40px, 9vw, 180px); height: 1px; margin-right: 4px; background: linear-gradient(270deg, rgba(32, 37, 54, .35), rgba(32, 37, 54, 0)); }
+.s6 .m-bgnum { display: none; }
+
+/* ── Ambient micro-motion ──────────────────────────────────────────── */
+.m-float { animation: m-float 5.5s ease-in-out infinite; }
+@keyframes m-float { 50% { transform: translateY(-7px); } }
+.m-breathe { animation: m-breathe 6s ease-in-out infinite; }
+@keyframes m-breathe { 50% { opacity: .55; } }
+.m-dash { animation: m-dash 2.6s linear infinite; }
+.m-dash.is-slow { animation-duration: 9s; }
+@keyframes m-dash { to { stroke-dashoffset: -64; } }
+.m-ring { transform-box: fill-box; transform-origin: center; animation: m-ring 2.4s ease-out infinite; opacity: 0; }
+@keyframes m-ring { 0% { transform: scale(.35); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+.m-tick { transform-origin: 0 0; animation: m-tick 4s steps(8) infinite; }
+@keyframes m-tick { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .m-ring { opacity: .5; } }
+@media (max-width: 1199.98px) { .m-bgnum { font-size: clamp(5rem, 12vw, 9rem); } }
+
+/* Small legend rows anchored in viewBox units (same coordinate system as .m-tag). */
+.m-legend { position: absolute; left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%); translate: -100% -50%; display: flex; gap: 1.2em; white-space: nowrap; font: 500 max(9px, calc(var(--u) * 11.5)) var(--f-mono); color: var(--slate); }
+.m-legend.is-left { translate: 0 -50%; }
+.m-legend > span { display: inline-flex; align-items: center; gap: .45em; }
+.m-legend .sw { display: inline-block; width: 1.5em; height: .7em; border-radius: .35em; border: 1px solid var(--ink); margin: 0; vertical-align: 0; }
+.m-legend .sw.work { background: var(--ink); }
+.m-legend .sw.wait { background: repeating-linear-gradient(45deg, var(--amber) 0 3px, #F9E3B4 3px 6px); }
+.m-legend .sw.line { height: 0; border-width: 1.5px 0 0; border-radius: 0; }
+.m-legend .sw.dash { height: 0; border-width: 1.5px 0 0; border-style: dashed; border-radius: 0; }
+.m-legend .sw.rev { background: var(--coral); }
+.m-legend .sw.run { width: .8em; height: .8em; border-radius: 50%; background: var(--coral); }
+.m-legend .sw.done { width: .8em; height: .8em; border-radius: 50%; background: var(--mint); }
+.m-legend .sw.reuse { width: .8em; height: .8em; border-radius: 50%; background: var(--violet); }
+.m-legend .sw.sl { background: var(--coral); }
+.m-legend .sw.bt { background: var(--blue); }
+.m-legend .sw.hu { background: var(--amber); }

@@ -7,14 +7,16 @@
  */
 import type { CSSProperties, ReactNode } from 'react'
 import { IsoDefs, GroundGrid } from '../components/isometric'
+import { DecoLayer } from './art/deco'
 
-export function Art({ w, h, label, children, html, grid = true, gridOrigin, className = '' }: { w: number; h: number; label: string; children: ReactNode; html?: ReactNode; grid?: boolean; gridOrigin?: [number, number]; className?: string }) {
+export function Art({ w, h, label, children, html, deco, grid = true, gridOrigin, className = '' }: { w: number; h: number; label: string; children: ReactNode; html?: ReactNode; deco?: ReactNode; grid?: boolean; gridOrigin?: [number, number]; className?: string }) {
   return (
     <div className={`m-art-box ${className}`}>
       <div className="m-art" style={{ '--W': w, '--H': h } as CSSProperties}>
         <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="m-svg">
           <IsoDefs />
           {grid && <GroundGrid x={-200} y={-200} w={w + 400} h={h + 400} origin={gridOrigin ?? [w / 2, h / 2]} opacity={0.22} />}
+          {deco && <DecoLayer w={w} h={h}>{deco}</DecoLayer>}
           <g className="scene-root">{children}</g>
         </svg>
         {html && <div className="m-labels">{html}</div>}

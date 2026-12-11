@@ -624,3 +624,17 @@ export function Barrier({ d = 200, h = 64, slot = 0.5, ...rest }: { d?: number; 
     </g>
   )
 }
+
+/* ── Filing cabinet ────────────────────────────────────────────────── */
+
+export function Cabinet({ ...rest }: GAttrs) {
+  return (
+    <g {...rest}>
+      <Shadow x={-14} y={-18} w={28} d={36} spread={3} />
+      <Prism x={-14} y={-18} w={28} d={36} h={58} t="#D9D1C5" />
+      <g transform={leftPlane(-14, 18, 58)}>
+        {[0, 1, 2].map((i) => <g key={i}><rect x={4} y={5 + i * 17} width={20} height={13} rx={1.5} fill="#fff" fillOpacity={0.55} stroke={INK} strokeWidth={1} /><rect x={11} y={10 + i * 17} width={6} height={2.4} rx={1} fill={INK} /></g>)}
+      </g>
+    </g>
+  )
+}
