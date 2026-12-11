@@ -9,11 +9,11 @@
 import { useId, type ReactNode } from 'react'
 import { INK, P, palette, roundedPath, type Pt } from '../../components/isometric'
 
-const uid = (p: string) => p + useId().replace(/[^a-zA-Z0-9_-]/g, '')
+const useUid = (p: string) => p + useId().replace(/[^a-zA-Z0-9_-]/g, '')
 
 /** Soft radial glow (no blur filter: a gradient is cheaper to repaint). */
 export function Glow({ x, y, rx, ry = rx * 0.62, color = palette.coral, opacity = 0.16, breathe = false }: { x: number; y: number; rx: number; ry?: number; color?: string; opacity?: number; breathe?: boolean }) {
-  const id = uid('glow')
+  const id = useUid('glow')
   return (
     <g aria-hidden pointerEvents="none">
       <defs>
@@ -128,7 +128,7 @@ export function Ruler({ x0, x1, y, ticks, fill, color, className = '' }: { x0: n
 
 /** Clips decoration to the viewBox so nothing paints outside the illustration frame. */
 export function DecoLayer({ w, h, children }: { w: number; h: number; children: ReactNode }) {
-  const id = uid('deco')
+  const id = useUid('deco')
   return (
     <g className="m-deco" aria-hidden pointerEvents="none">
       <defs><clipPath id={id}><rect x={0} y={0} width={w} height={h} /></clipPath></defs>
