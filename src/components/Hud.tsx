@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Clapperboard, BookOpen, Maximize, Minimize, Presentation, Printer, ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react'
+import { Clapperboard, GraduationCap, BookOpen, Maximize, Minimize, Presentation, Printer, ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react'
 import { chapters } from '../data/chapters'
 import { useStore } from '../state/store'
 import { nav } from '../state/nav'
@@ -48,6 +48,7 @@ export function Hud() {
           <span>{ch.title}</span>
         </div>
         <div className="hud-actions">
+          <a className="mentors-link nb-btn" href="./mentors/" aria-label="For Mentors" title="Short presentation for Infer-a-Thon mentors"><GraduationCap size={15} aria-hidden /> <span>For Mentors</span></a>
           <button type="button" className="judge-start nb-btn" onClick={() => judge.start({ chapter: active })} title="Start Judge Mode from this chapter (J)"><Clapperboard size={15} /> <span>Judge Mode</span></button>
           <Segmented label="Explanation mode" value={mode} onChange={setMode} options={[{ value: 'business', label: 'Business' }, { value: 'engineering', label: 'Engineering' }]} />
           <button type="button" className="icon-btn" onClick={() => openDrawer()} title="Research & evidence (E)" aria-label="Open research and evidence drawer"><BookOpen size={17} /></button>

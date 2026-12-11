@@ -126,6 +126,26 @@ Submission links appear automatically once `url` is set in `submission.ts`.
 
 Deep links: `#intro`, `#problem`, `#agents`, `#multimodal`, `#retrieval`, `#demo`, `#impact`.
 
+## Mentor presentation (`/mentors`)
+
+A separate page for the Infer-a-Thon final round: a 2–3 minute visual companion for a live speaker, followed by the live demo. It is a second Vite entry (`mentors/index.html`, source in `src/mentors/`) and shares the tokens, fonts and isometric system with the main deck without changing it. The HUD has a **For Mentors** link; `vercel.json` rewrites `/mentors` to the page (`/mentors/` works on any static host).
+
+- Six full-screen sections with vertical scroll snapping: the contradiction, today's workflow, BidTrust AI, the retrieval journey, the three layers of authority, and the live-demo hand-off.
+- Each section owns a GSAP timeline that plays when it enters and resets when it leaves, so going back replays it. Reduced motion shows every final state with no ambient motion.
+- Labels are HTML positioned in viewBox units over a fixed-ratio SVG (`src/mentors/Art.tsx`). New illustration objects (people, clocks, factories, servers, modules, gates) live in `src/mentors/art/kit.tsx` and are built only from the shared primitives.
+- **Start Live Demo** uses the `app` URL in `src/data/submission.ts`, or `VITE_BIDTRUST_APP_URL` at build time. Until one is set, the button is shown as disabled with "Demo URL not configured".
+
+| Key | Action |
+| --- | --- |
+| ↓ / → / PageDown / Space | Next section |
+| ↑ / ← / PageUp / Shift+Space | Previous section |
+| Home / End, 1–6 | First / last / specific section |
+| F | Fullscreen |
+
+Deep links: `#contradiction`, `#today`, `#bidtrust`, `#retrieval`, `#authority`, `#live`.
+
+Check after changes: `npm run build`, then `node scripts/visual/mentors-audit.mjs [--shots dir]`. It checks label overlap and clipping at desktop, projector and phone sizes, keyboard navigation, deep links, fullscreen, console errors and failed requests, and that the main deck links to the page.
+
 ## Data integrity notes
 
 - All supplied figures are marked *pending reconciliation* until checked against the original artifacts.
