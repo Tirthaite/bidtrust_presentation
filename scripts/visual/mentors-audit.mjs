@@ -11,7 +11,7 @@
  *   - animated pass with screenshots mid-entry and at rest
  *   - console errors, page errors and failed requests on /, /mentors and /mentors/
  *
- * Usage: node scripts/visual/mentors-audit.mjs [--shots dir] [--vp 1920x1080,1280x720] [--fast]
+ * Usage: node scripts/visual/mentors-audit.mjs [--shots dir] [--vp 1920x1080,1280x720] [--fsvp 1920x1080] [--fast]
  * Set PW_CORE / CHROME if Playwright is not at the default path. Exits non-zero on findings.
  */
 import { createRequire } from 'node:module'
@@ -111,6 +111,16 @@ const probe = () => {
       if (ar.top + b.y * k < railR.bottom && ar.top + (b.y + b.height) * k > railR.top) out.push('illustration reaches under the progress rail')
     }
   }
+  // Horizontal overflow: slides clip (overflow: hidden), so measure instead of trusting the viewport.
+  if (slide.scrollWidth > slide.clientWidth + 1) out.push(`slide content is ${slide.scrollWidth - slide.clientWidth}px wider than the slide`)
+  const limit = Math.min(vw, railR ? railR.left : vw) - 2
+  for (const e of slide.querySelectorAll('.m-head *, .m-cta-row *')) {
+    const r = e.getBoundingClientRect()
+    if (!r.width) continue
+    if (r.right > limit || r.left < 0) { out.push(`header/CTA element ${(e.className && typeof e.className === 'string' ? e.className : e.tagName).toString().slice(0, 30)} reaches ${Math.round(r.right)}px (limit ${Math.round(limit)})`); break }
+  }
+  const art = slide.querySelector('.m-art-box')?.getBoundingClientRect()
+  if (head && art && art.top < head.bottom - 1) out.push('illustration frame starts above the end of the header')
   const cta = slide.querySelector('.m-cta')
   if (cta) { const r = cta.getBoundingClientRect(); if (r.bottom > vh - 4 || r.top < 0) out.push('Start Live Demo button not fully visible') }
   return { slug: slide.id, out, scrollW: document.documentElement.scrollWidth > vw + 1 }
@@ -134,9 +144,9 @@ for (const vp of VPS) {
   await ctx.close()
 }
 
-// 2. Keyboard navigation, hash and fullscreen.
+// 2. Keyboard navigation, hash and fullscreen (--fsvp sets the size, default 1280x720).
 {
-  const vp = [1280, 720]
+  const vp = arg('--fsvp', '1280x720').split('x').map(Number)
   const { ctx, page } = await open('/mentors', vp, false)
   const at = () => page.evaluate(() => ({ hash: location.hash, top: document.querySelector('.m-deck').scrollTop, h: innerHeight, on: document.querySelector('.m-rail-dot.on')?.textContent }))
   const expect = async (label, idx) => {
@@ -172,6 +182,15 @@ for (const vp of VPS) {
   fs = await page.evaluate(() => !!document.fullscreenElement)
   if (!fs) report('fullscreen', 'button did not enter fullscreen')
   await page.keyboard.press('ArrowDown'); await expect('ArrowDown in fullscreen', 4)
+  // Layout in fullscreen, every slide.
+  await page.keyboard.press('Home'); await settle(page, 1400)
+  for (let i = 0; i < N; i++) {
+    if (i) { await page.keyboard.press('ArrowDown'); await settle(page, 1400) }
+    await settle(page, 9000)
+    const r = await page.evaluate(probe)
+    r.out.forEach((m) => report(`fullscreen slide ${i + 1}`, m))
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, `fullscreen-${i + 1}.jpg`), quality: 78 })
+  }
   await ctx.close()
 }
 

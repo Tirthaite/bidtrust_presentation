@@ -155,7 +155,7 @@
   .m-key { font-size: .72rem; gap: .3em .9em; }
   .m-tag small { display: none; }
   .s5 .m-proof-note { font-size: .6rem; }
-  .s5 .s5-proof { flex-wrap: nowrap; overflow-x: auto; }
+  .s5 .s5-proof { flex-wrap: wrap; }
   .m-art-box::before { content: 'Swipe to explore ›'; position: sticky; left: 0; display: block; width: max-content; font: 500 .7rem var(--f-mono); color: var(--slate); z-index: 2; }
   .s5-proof { gap: 6px; }
   .m-proof-note { width: 100%; }
@@ -189,8 +189,6 @@
 .m-cta:focus-visible { outline: 3px solid var(--blue-ink); outline-offset: 4px; }
 .m-cta.is-off { background: #E8C3B9; color: #fff; cursor: not-allowed; }
 .m-cta-note { font-size: .78rem; color: var(--red); }
-.s6 .m-head { align-items: center; text-align: center; }
-.s6 .m-h { align-items: center; }
 .m-proof b.is-from { color: var(--slate); }
 .m-proof-arrow { width: 1.1em; height: 1.1em; align-self: center; margin: 0 -.2em; color: var(--coral); stroke-width: 2.6; }
 
@@ -214,8 +212,6 @@
 .m-slide > :not(.m-frame) { position: relative; z-index: 1; }
 /* Kicker rule: a hairline that carries the eye from the section label into the slide. */
 .m-head .kicker::after { content: ''; display: inline-block; width: clamp(40px, 9vw, 180px); height: 1px; margin-left: 4px; background: linear-gradient(90deg, rgba(32, 37, 54, .35), rgba(32, 37, 54, 0)); }
-.s6 .m-head .kicker::before { content: ''; display: inline-block; width: clamp(40px, 9vw, 180px); height: 1px; margin-right: 4px; background: linear-gradient(270deg, rgba(32, 37, 54, .35), rgba(32, 37, 54, 0)); }
-.s6 .m-bgnum { display: none; }
 
 /* ── Ambient micro-motion ──────────────────────────────────────────── */
 .m-float { animation: m-float 5.5s ease-in-out infinite; }
@@ -323,52 +319,37 @@
 .is-offscreen .m-cta::before, .is-offscreen .m-cta::after { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .m-chev, .m-rise { opacity: .6; } }
 
-/* ── Editorial header: identifier, headline, description, colour key ─
-   Mirrors the main presentation: Space Grotesk headline with slate/coral accents,
-   Inter body copy (#3B4256), small square swatches in slate legend text. */
-.m-head.has-aside.is-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 30%); column-gap: clamp(24px, 4vw, 80px); align-items: end; }
-.m-head.is-below .m-aside { margin-top: clamp(2px, .6vh, 8px); }
-.m-head.is-center { align-items: center; text-align: center; }
-.m-head.is-center .m-aside { align-items: center; margin-top: clamp(2px, .6vh, 8px); }
-.m-head-main { display: flex; flex-direction: column; gap: clamp(4px, 1vh, 12px); min-width: 0; }
-.m-head.is-center .m-head-main { align-items: center; }
-.m-aside { display: flex; flex-direction: column; gap: clamp(8px, 1.4vh, 16px); padding-bottom: .35em; min-width: 0; }
-.m-head.is-side .m-aside { border-left: 1.5px solid rgba(32, 37, 54, .14); padding-left: clamp(14px, 1.4vw, 24px); }
-.m-desc { font-family: var(--f-body); font-size: clamp(.92rem, min(1.06vw, 1.95vh), 1.16rem); line-height: 1.5; color: #3B4256; max-width: 44ch; text-wrap: pretty; }
-.m-head.is-center .m-desc { max-width: 62ch; }
-.m-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45em 1.15em; font-family: var(--f-body); font-size: clamp(.74rem, min(.84vw, 1.55vh), .9rem); color: var(--slate); }
-.m-head.is-center .m-key { justify-content: center; }
-.m-key li { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap; }
+/* ── Editorial header: identifier → headline → description → colour key ─
+   One left-aligned stack, styled like the main presentation: Space Grotesk headline with
+   slate/coral accents, Inter body copy (#3B4256), square swatches with slate key text. */
+.m-head { width: 100%; min-width: 0; max-width: 100%; }
+.m-desc { font-family: var(--f-body); font-size: clamp(.88rem, min(.98vw, 1.85vh), 1.08rem); line-height: 1.5; color: #3B4256; max-width: min(clamp(650px, 42vw, 760px), 100%); text-wrap: pretty; overflow-wrap: break-word; margin-top: clamp(0px, .3vh, 4px); }
+.m-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4em 1.2em; max-width: 100%; font-family: var(--f-body); font-size: clamp(.74rem, min(.82vw, 1.55vh), .9rem); color: var(--slate); }
+.m-key li { display: inline-flex; align-items: center; gap: .5em; min-width: 0; }
 .m-key .sw { width: .8em; height: .8em; margin: 0; border-radius: 3px; border: 1px solid rgba(32, 37, 54, .55); vertical-align: 0; flex: none; }
 .m-key .sw.amber { background: var(--amber); }
+.m-extra { min-width: 0; max-width: 100%; }
+.m-keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(6px, 1vh, 12px) clamp(16px, 2vw, 36px); min-width: 0; max-width: 100%; }
+.m-keyrow .s5-proof { margin-top: 0; }
 /* Accent spans inside headline lines (existing palette only). */
 .m-h .hl { color: var(--coral); }
 .m-h .mu { color: var(--slate); }
 .m-h .nv { color: var(--ink); }
-.m-line.is-accent .nv { color: var(--ink); }
-.m-line.is-accent .mu { color: var(--slate); }
-/* The outline numeral sits behind the side column: soften it there. */
-.m-slide:has(.m-head.is-side.has-aside) .m-bgnum { -webkit-text-stroke-color: rgba(32, 37, 54, .06); opacity: .8; }
-@media (max-width: 1100px) {
-  .m-head.has-aside.is-side { grid-template-columns: minmax(0, 1fr); }
-  .m-head.is-side .m-aside { border-left: 0; padding-left: 0; }
-}
-.m-head.is-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 32%); grid-template-areas: 'main desc' 'extra key'; column-gap: clamp(24px, 4vw, 80px); row-gap: clamp(6px, 1.2vh, 14px); align-items: end; }
-.m-head.is-split .m-head-main { grid-area: main; }
-.m-head.is-split .m-desc { grid-area: desc; }
-.m-head.is-split .m-extra { grid-area: extra; align-self: start; }
-.m-head.is-split .m-key { grid-area: key; align-self: start; }
-.m-head.is-split .m-desc, .m-head.is-split .m-key { border-left: 1.5px solid rgba(32, 37, 54, .14); padding-left: clamp(14px, 1.4vw, 24px); }
-.m-head.is-split .m-desc { padding-bottom: .2em; }
-.s5 .s5-proof { margin-top: 0; }
-@media (max-width: 1500px) { .s5 .m-proof { font-size: clamp(.68rem, .86vw, .9rem); padding: .4em .75em; } .s5 .s5-proof { gap: 8px; } .s5 .m-proof-note { width: 100%; } }
-@media (max-width: 1100px) { .m-head.is-split { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'desc' 'extra' 'key'; } .m-head.is-split .m-desc, .m-head.is-split .m-key { border-left: 0; padding-left: 0; } }
+/* Headline sized so the stacked block leaves the illustration most of the height. */
+.m-h { font-size: clamp(1.7rem, min(3.5vw, 5.6vh), 4.1rem); }
+.m-head { gap: clamp(4px, .9vh, 12px); }
+
 /* Short projector screens (≤ 740 px tall): keep labels in proportion and give slide 5's diagram room. */
 @media (max-height: 740px) {
   .m-tag { font-size: max(8.5px, calc(var(--u) * 13.5 * var(--s, 1))); }
   .s5 .m-h { font-size: clamp(1.5rem, 5vh, 2.6rem); }
   .s5 .m-proof { font-size: .7rem; padding: .32em .7em; }
-  .m-head.is-split { row-gap: 4px; }
 }
-/* With a side column, headlines are sized so two-line headlines stay on two lines. */
-.m-head.is-side.has-aside .m-h { font-size: clamp(1.8rem, min(3.35vw, 6.2vh), 4.25rem); }
+/* Phones: the stacked header stays compact so the panning illustration keeps its height. */
+@media (max-width: 600px) {
+  .m-h, .s5 .m-h { font-size: clamp(1.35rem, 6.2vw, 1.7rem); }
+  .m-desc { font-size: .8rem; line-height: 1.42; }
+  .m-key { font-size: .68rem; gap: .25em .8em; }
+  .s5 .m-proof { font-size: .62rem; padding: .3em .6em; }
+  .m-head { gap: 5px; }
+}

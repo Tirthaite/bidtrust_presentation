@@ -95,7 +95,7 @@ export function S5Authority() {
 
   return (
     <Slide index={4} build={build} className="s5" label="Section 5: intelligence without unrestricted authority">
-      <Head n="05" kicker="Intelligence & authority" layout="split" lines={['AI understands.', 'Code verifies.', 'Humans decide.']} lineClass={['is-l1', 'is-l2', 'is-l3']}
+      <Head n="05" kicker="Intelligence & authority" extraInline lines={['AI understands.', 'Code verifies.', 'Humans decide.']} lineClass={['is-l1', 'is-l2', 'is-l3']}
         desc="Superlinked powers the intelligence layer. BidTrust verifies evidence, enforces procurement rules and performs exact financial calculations, while humans retain final approval authority."
         keys={[{ tone: 'coral', label: 'AI inference', at: 0.5 }, { tone: 'blue', label: 'Deterministic processing', at: 1.3 }, { tone: 'violet', label: 'Agent orchestration', at: 1.35 }, { tone: 'mint', label: 'Verified output', at: 5.5 }, { tone: 'amber', label: 'Human authority', at: 1.9 }]}>
         <div className="s5-proof" aria-label="Controlled prototype results">
@@ -113,15 +113,15 @@ export function S5Authority() {
             return <Tag key={m.id} className="s5-l1-tag" x={p.x} y={above ? p.y - (i % 2 ? 126 : 74) : p.y + (i % 2 ? 98 : 44)} tone="paper" sub={m.role} size={0.9}>{m.name}</Tag>
           })}
 
-          <Tag className="s5-l2-tag" x={L2.c.x + 150} y={L2.c.y + 196} align="left" tone="blue" size={1.1} dot sub="Code verifies">Layer 2 · BidTrust engineering</Tag>
+          <Tag className="s5-l2-tag" x={L2.c.x + 196} y={L2.c.y + 196} align="left" tone="blue" size={1.1} dot sub="Code verifies">Layer 2 · BidTrust engineering</Tag>
           <Tag className="s5-l2-tag" x={l2(-30, -60, top(L2)).x} y={l2(-30, -60, top(L2)).y - 124} tone="ink" size={0.92}>4 agents · parallel</Tag>
           <Tag className="s5-l2-tag" x={l2(-30, -60, top(L2)).x} y={l2(-30, -60, top(L2)).y - 84} tone="violet" size={0.88} dot>selective re-evaluation</Tag>
           {CAPS.map((cp, i) => {
             const p = l2(-195 + i * 130, 52, top(L2))
             return <Tag key={cp.name} className="s5-l2-tag" x={p.x + (i === 0 ? -26 : i === 1 ? 16 : 0)} y={p.y + (i % 2 ? 80 : 40)} tone="paper" sub={cp.sub} size={0.9}>{cp.name}</Tag>
           })}
-          <Tag className="s5-l2-tag" x={EXT.x + 76} y={EXT.y - 4} align="left" tone="paper" size={0.88} sub="primary tender reasoning · Superlinked fallback">Groq</Tag>
-          <Tag className="s5-l2-tag" x={EXT.x + 76} y={EXT.y + 46} align="left" tone="paper" size={0.88} sub="live audio streaming">Deepgram</Tag>
+          <Tag className="s5-l2-tag" x={EXT.x + 76} y={EXT.y - 10} align="left" tone="paper" size={0.88} sub="primary tender reasoning · Superlinked fallback">Groq</Tag>
+          <Tag className="s5-l2-tag" x={EXT.x + 76} y={EXT.y + 60} align="left" tone="paper" size={0.88} sub="live audio streaming">Deepgram</Tag>
 
           <Tag className="s5-l3-tag" x={L3.c.x + 10} y={L3.c.y + 70} tone="amber" size={1.1} dot sub="Humans decide">Layer 3 · Human authority</Tag>
           <Tag className="s5-l3-tag" x={l3(-95, -25, top(L3)).x - 6} y={l3(-95, -25, top(L3)).y - 116} tone="paper" size={0.88}>final recommendation</Tag>
