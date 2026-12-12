@@ -9,14 +9,21 @@ import type { CSSProperties, ReactNode } from 'react'
 import { IsoDefs, GroundGrid } from '../components/isometric'
 import { DecoLayer } from './art/deco'
 
-export function Art({ w, h, label, children, html, deco, grid = true, gridOrigin, className = '' }: { w: number; h: number; label: string; children: ReactNode; html?: ReactNode; deco?: ReactNode; grid?: boolean; gridOrigin?: [number, number]; className?: string }) {
+/**
+ * `crop` = [top, bottom] in viewBox units: shows only that band of the drawing, so empty margins
+ * don't push the scene away from the headline. `top` anchors the frame to the top of its box.
+ * `grow` caps how much the crop may enlarge the drawing relative to the uncropped scale.
+ */
+export function Art({ w, h, label, children, html, deco, grid = true, gridOrigin, className = '', crop, top = false, grow = 1.12 }: { w: number; h: number; label: string; children: ReactNode; html?: ReactNode; deco?: ReactNode; grid?: boolean; gridOrigin?: [number, number]; className?: string; crop?: [number, number]; top?: boolean; grow?: number }) {
+  const [y0, y1] = crop ?? [0, h]
+  const vh = y1 - y0
   return (
-    <div className={`m-art-box ${className}`}>
-      <div className="m-art" style={{ '--W': w, '--H': h } as CSSProperties}>
-        <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="m-svg">
+    <div className={`m-art-box ${top ? 'is-top' : ''} ${className}`}>
+      <div className="m-art" style={{ '--W': w, '--H': vh, '--H0': h, '--Y0': y0, '--grow': grow } as CSSProperties}>
+        <svg viewBox={`0 ${y0} ${w} ${vh}`} role="img" aria-label={label} className="m-svg">
           <IsoDefs />
           {grid && <GroundGrid x={-200} y={-200} w={w + 400} h={h + 400} origin={gridOrigin ?? [w / 2, h / 2]} opacity={0.22} />}
-          {deco && <DecoLayer w={w} h={h}>{deco}</DecoLayer>}
+          {deco && <DecoLayer w={w} y={y0} h={vh}>{deco}</DecoLayer>}
           <g className="scene-root">{children}</g>
         </svg>
         {html && <div className="m-labels">{html}</div>}

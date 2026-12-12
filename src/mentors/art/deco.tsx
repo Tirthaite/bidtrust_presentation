@@ -127,11 +127,11 @@ export function Ruler({ x0, x1, y, ticks, fill, color, className = '' }: { x0: n
 }
 
 /** Clips decoration to the viewBox so nothing paints outside the illustration frame. */
-export function DecoLayer({ w, h, children }: { w: number; h: number; children: ReactNode }) {
+export function DecoLayer({ w, y = 0, h, children }: { w: number; y?: number; h: number; children: ReactNode }) {
   const id = useUid('deco')
   return (
     <g className="m-deco" aria-hidden pointerEvents="none">
-      <defs><clipPath id={id}><rect x={0} y={0} width={w} height={h} /></clipPath></defs>
+      <defs><clipPath id={id}><rect x={0} y={y} width={w} height={h} /></clipPath></defs>
       <g clipPath={`url(#${id})`}>{children}</g>
     </g>
   )

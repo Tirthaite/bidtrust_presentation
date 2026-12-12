@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 /** Section 5: AI understands, code verifies, humans decide. */
 import { ArrowRight } from 'lucide-react'
 import { Flow, Packet, Plate, Shadow, Prism, RoundBlock, Token, Workstation, ApprovalConsole, palette, INK, type Role } from '../../components/isometric'
@@ -95,16 +96,17 @@ export function S5Authority() {
 
   return (
     <Slide index={4} build={build} className="s5" label="Section 5: intelligence without unrestricted authority">
-      <Head n="05" kicker="Intelligence & authority" extraInline lines={['AI understands.', 'Code verifies.', 'Humans decide.']} lineClass={['is-l1', 'is-l2', 'is-l3']}
+      <Head n="05" kicker="Intelligence & authority" lines={['AI understands.', 'Code verifies.', 'Humans decide.']} lineClass={['is-l1', 'is-l2', 'is-l3']}
         desc="Superlinked powers the intelligence layer. BidTrust verifies evidence, enforces procurement rules and performs exact financial calculations, while humans retain final approval authority."
-        keys={[{ tone: 'coral', label: 'AI inference', at: 0.5 }, { tone: 'blue', label: 'Deterministic processing', at: 1.3 }, { tone: 'violet', label: 'Agent orchestration', at: 1.35 }, { tone: 'mint', label: 'Verified output', at: 5.5 }, { tone: 'amber', label: 'Human authority', at: 1.9 }]}>
-        <div className="s5-proof" aria-label="Controlled prototype results">
+        keys={[{ tone: 'coral', label: 'AI inference', at: 0.5 }, { tone: 'blue', label: 'Deterministic processing', at: 1.3 }, { tone: 'violet', label: 'Agent orchestration', at: 1.35 }, { tone: 'mint', label: 'Verified output', at: 5.5 }, { tone: 'amber', label: 'Human authority', at: 1.9 }]} />
+      <Art w={W} h={H} crop={[28, 704]} top gridOrigin={[800, 420]} label="Three levels. Layer 1, Superlinked intelligence: LightOnOCR, Qwen 27B, BGE-M3, Qwen Reranker, DeepSeek, Whisper and Qwen Guard. Layer 2, BidTrust engineering: four agents in parallel with selective re-evaluation, deterministic financial calculations, verified citations, policy enforcement and supplier ranking, with Groq as primary tender reasoning provider and Superlinked fallback, and Deepgram for live audio streaming. Layer 3, human authority, behind an authorization barrier: final recommendation, explicit human approval, a simulated purchase order and an audit trail."
+        html={<>
+          <div className="s5-proofs" style={{ '--x': 40, '--y': 58 } as CSSProperties}>
+            <div className="s5-proof" aria-label="Controlled prototype results">
           {proof.map((p) => <div key={p.label} className="m-proof">{p.from && <><b className="is-from">{p.from}</b><ArrowRight className="m-proof-arrow" aria-label="to" /></>}<b>{p.value}</b><span>{p.label}</span></div>)}
           <span className="m-proof-note">Controlled prototype results</span>
         </div>
-      </Head>
-      <Art w={W} h={H} gridOrigin={[800, 420]} label="Three levels. Layer 1, Superlinked intelligence: LightOnOCR, Qwen 27B, BGE-M3, Qwen Reranker, DeepSeek, Whisper and Qwen Guard. Layer 2, BidTrust engineering: four agents in parallel with selective re-evaluation, deterministic financial calculations, verified citations, policy enforcement and supplier ranking, with Groq as primary tender reasoning provider and Superlinked fallback, and Deepgram for live audio streaming. Layer 3, human authority, behind an authorization barrier: final recommendation, explicit human approval, a simulated purchase order and an audit trail."
-        html={<>
+          </div>
           <Tag className="s5-l1-tag" x={L1.c.x - 10} y={L1.c.y + 220} tone="coral" size={1.1} dot sub="AI understands">Layer 1 · Superlinked intelligence</Tag>
           {intelligence.map((m, i) => {
             const [sx, sy] = L1_POS[i]

@@ -81,11 +81,11 @@ export function S4Retrieval() {
         lines={[<span className="mu">Relevant information.</span>, <>Decisive evidence. <span className="hl">Not the same thing.</span></>]}
         desc="From full-document reasoning to vector retrieval, our architecture evolved towards a Superlinked-powered pipeline combining semantic search, lexical retrieval and reranking."
         keys={[{ tone: 'coral', label: 'Superlinked SIE', at: 5.1 }, { tone: 'blue', label: 'BidTrust local processing', at: 5.4 }, { tone: 'violet', label: 'Retrieval and matching', at: 3.4 }, { tone: 'mint', label: 'Verified evidence', at: 7.6 }]} />
-      <Art w={W} h={H} label="Three stages. A: a whole tender is sent into an LLM, overflowing the context limit and returning an unverified answer. B: the tender is chunked and embedded; retrieval returns similar passages but misses the decisive clause. C: extraction, semantic embeddings and keyword retrieval feed hybrid ranking, domain reranking and source verification, powered in part by Superlinked, and the critical compliance clause is found with its source."
+      <Art w={W} h={H} crop={[108, 624]} top label="Three stages. A: a whole tender is sent into an LLM, overflowing the context limit and returning an unverified answer. B: the tender is chunked and embedded; retrieval returns similar passages but misses the decisive clause. C: extraction, semantic embeddings and keyword retrieval feed hybrid ranking, domain reranking and source verification, powered in part by Superlinked, and the critical compliance clause is found with its source."
         html={<>
-          <Tag x={A.x} y={96} tone="paper" size={1.15} className="s4-a-tag" sub="send the whole tender">A · Full-document reasoning</Tag>
-          <Tag x={B.x} y={96} tone="paper" size={1.15} className="s4-b-tag" sub="chunk · embed · retrieve similar">B · Vector retrieval</Tag>
-          <Tag x={C.x} y={96} tone="coral" size={1.15} className="s4-c-tag" sub="retrieve · rank · verify">C · Superlinked-powered intelligence</Tag>
+          <Tag x={A.x} y={138} tone="paper" size={1.15} className="s4-a-tag" sub="send the whole tender">A · Full-document reasoning</Tag>
+          <Tag x={B.x} y={138} tone="paper" size={1.15} className="s4-b-tag" sub="chunk · embed · retrieve similar">B · Vector retrieval</Tag>
+          <Tag x={C.x} y={138} tone="coral" size={1.15} className="s4-c-tag" sub="retrieve · rank · verify">C · Superlinked-powered intelligence</Tag>
 
           <Tag className="s4-a-tag" x={a(70, 60, 100).x + 70} y={a(70, 60, 100).y + 4} tone="red">token limit</Tag>
           <Tag className="s4-a-tag" x={a(-60, 40).x - 40} y={a(-60, 40).y + 74} tone="paper" dot>large context</Tag>
@@ -103,9 +103,9 @@ export function S4Retrieval() {
           <Tag className="s4-c-tag" x={C.x + cx.gate + 14} y={C.y + 64} tone="mint" dot size={0.92}>evidence verified</Tag>
           <Tag className="s4-found is-big" x={C.x + 132} y={C.y - 162} tone="ink" dot sub={<span style={{ color: '#C9CEDA' }}>mandatory · source page cited</span>}>critical compliance clause</Tag>
           <Tag className="s4-c-tag" x={C.x - 20} y={C.y + 186} tone="coral" dot size={0.88}>Superlinked SIE powers OCR, embeddings and reranking</Tag>
-          <Tag className="s4-v-a" x={A.x} y={612} tone="red" dot size={0.92}>unverified</Tag>
-          <Tag className="s4-v-b" x={B.x} y={612} tone="amber" dot size={0.92}>incomplete</Tag>
-          <Tag className="s4-v-c" x={C.x + 210} y={612} tone="mint" dot size={0.92}>verified</Tag>
+          <Tag className="s4-v-a" x={A.x} y={596} tone="red" dot size={0.92}>unverified</Tag>
+          <Tag className="s4-v-b" x={B.x} y={596} tone="amber" dot size={0.92}>incomplete</Tag>
+          <Tag className="s4-v-c" x={C.x + 210} y={604} tone="mint" dot size={0.92}>verified</Tag>
         </>}
         deco={<>
           <Glow x={A.x} y={A.y} rx={260} color={palette.red} opacity={0.07} />
@@ -114,14 +114,14 @@ export function S4Retrieval() {
           <Blueprint c={{ x: A.x, y: A.y + 10 }} w={262} opacity={0.24} />
           <Blueprint c={{ x: B.x, y: B.y + 10 }} w={282} opacity={0.24} />
           <Blueprint c={{ x: C.x, y: C.y + 10 }} w={342} opacity={0.3} double />
-          <Mark x={40} y={190} code="A" />
-          <Mark x={510} y={190} code="B" />
-          <Mark x={1010} y={190} code="C" />
+          <Mark x={40} y={212} code="A" />
+          <Mark x={510} y={212} code="B" />
+          <Mark x={1010} y={212} code="C" />
           <Mark x={1566} y={560} />
         </>}>
         {/* journey between the three stages */}
-        <g className="s4-step-1"><Trail d={`M${A.x + 160} 96 H${B.x - 140}`} color={INK} opacity={0.5} arrow /></g>
-        <g className="s4-step-2"><Trail d={`M${B.x + 132} 96 H${C.x - 200}`} color={palette.coral} opacity={0.7} arrow /></g>
+        <g className="s4-step-1"><Trail d={`M${A.x + 160} 138 H${B.x - 140}`} color={INK} opacity={0.5} arrow /></g>
+        <g className="s4-step-2"><Trail d={`M${B.x + 132} 138 H${C.x - 200}`} color={palette.coral} opacity={0.7} arrow /></g>
         {/* stage A: tokens spilling past the limit */}
         <Chip x={A.x + 150} y={232} text="tok" tone="#F6D2D2" delay={0.3} size={9.5} />
         <Chip x={A.x + 190} y={282} text="tok" tone="#F6D2D2" delay={1.4} size={9.5} />
