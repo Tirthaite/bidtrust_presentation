@@ -36,7 +36,8 @@
 /* ── Illustration frame ────────────────────────────────────────────── */
 .m-art-box { position: relative; flex: 1 1 0; min-height: 0; width: 100%; container-type: size; display: grid; place-items: center; }
 .m-art {
-  --fit: min(100cqw, 100cqh * var(--W) / var(--H));
+  /* Fit the visible band, but never grow more than --grow over the uncropped scale. */
+  --fit: min(100cqw, 100cqh * var(--W) / var(--H), 100cqh * var(--W) / var(--H0, var(--H)) * var(--grow, 1));
   --u: calc(var(--fit) / var(--W));
   position: relative; width: var(--fit); aspect-ratio: var(--W) / var(--H);
 }
@@ -45,7 +46,7 @@
 
 /* HTML labels, styled like the neo-brutalist SVG pills of the main deck. */
 .m-tag {
-  position: absolute; left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%);
+  position: absolute; left: calc(var(--x) / var(--W) * 100%); top: calc((var(--y) - var(--Y0, 0)) / var(--H) * 100%);
   translate: -50% -50%; white-space: nowrap; z-index: 1;
   font-family: var(--f-mono); font-weight: 600; letter-spacing: -.01em;
   font-size: max(10px, calc(var(--u) * 13.5 * var(--s, 1)));
@@ -229,7 +230,7 @@
 @media (max-width: 1199.98px) { .m-bgnum { font-size: clamp(5rem, 12vw, 9rem); } }
 
 /* Small legend rows anchored in viewBox units (same coordinate system as .m-tag). */
-.m-legend { position: absolute; left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%); translate: -100% -50%; display: flex; gap: 1.2em; white-space: nowrap; font: 500 max(9px, calc(var(--u) * 11.5)) var(--f-mono); color: var(--slate); }
+.m-legend { position: absolute; left: calc(var(--x) / var(--W) * 100%); top: calc((var(--y) - var(--Y0, 0)) / var(--H) * 100%); translate: -100% -50%; display: flex; gap: 1.2em; white-space: nowrap; font: 500 max(9px, calc(var(--u) * 11.5)) var(--f-mono); color: var(--slate); }
 .m-legend.is-left { translate: 0 -50%; }
 .m-legend > span { display: inline-flex; align-items: center; gap: .45em; }
 .m-legend .sw { display: inline-block; width: 1.5em; height: .7em; border-radius: .35em; border: 1px solid var(--ink); margin: 0; vertical-align: 0; }
@@ -331,6 +332,11 @@
 .m-extra { min-width: 0; max-width: 100%; }
 .m-keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(6px, 1vh, 12px) clamp(16px, 2vw, 36px); min-width: 0; max-width: 100%; }
 .m-keyrow .s5-proof { margin-top: 0; }
+/* Slide 5: prototype results anchored in the diagram's empty upper-left, as a small stacked cluster. */
+.s5-proofs { position: absolute; left: calc(var(--x) / var(--W) * 100%); top: calc((var(--y) - var(--Y0, 0)) / var(--H) * 100%); pointer-events: none; z-index: 1; font-size: max(9px, calc(var(--u) * 13.5)); }
+.s5-proofs .s5-proof { flex-direction: column; align-items: flex-start; gap: .55em; margin: 0; }
+.s5-proofs .m-proof { font-size: 1em; padding: .38em .8em; border-width: max(1.4px, calc(var(--u) * 1.8)); }
+.s5-proofs .m-proof-note { order: -1; align-self: flex-start; font-size: .78em; }
 /* Accent spans inside headline lines (existing palette only). */
 .m-h .hl { color: var(--coral); }
 .m-h .mu { color: var(--slate); }
@@ -353,3 +359,9 @@
   .s5 .m-proof { font-size: .62rem; padding: .3em .6em; }
   .m-head { gap: 5px; }
 }
+
+/* Frames anchored to the top of their box: the drawing meets the text, spare height falls below. */
+.m-art-box.is-top { place-items: start center; }
+/* When the frame is width-limited, a little of the spare height goes above (30%) so the drawing
+   stays close to the text without leaving a dead band at the bottom. */
+.m-art-box.is-top > .m-art { margin-top: max(0px, calc((100cqh - var(--fit) * var(--H) / var(--W)) * .3)); }

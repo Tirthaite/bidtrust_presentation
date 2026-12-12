@@ -13,9 +13,9 @@ const AS = 0.9 // agent scale
 type Pt = { x: number; y: number }
 const agents: { id: string; name: string; role: Role; c: Pt; from: Pt }[] = [
   { id: 'val', name: 'Supplier Validation Agent', role: 'validation', c: { x: 615, y: 425 }, from: { x: 470, y: 350 } },
-  { id: 'rfi', name: 'RFI & Compliance Agent', role: 'rfi', c: { x: 895, y: 222 }, from: { x: 718, y: 410 } },
+  { id: 'rfi', name: 'RFI & Compliance Agent', role: 'rfi', c: { x: 895, y: 246 }, from: { x: 718, y: 410 } },
   { id: 'tech', name: 'Technical Agent', role: 'technical', c: { x: 895, y: 420 }, from: { x: 966, y: 350 } },
-  { id: 'fin', name: 'Financial Agent', role: 'financial', c: { x: 895, y: 618 }, from: { x: 1214, y: 410 } },
+  { id: 'fin', name: 'Financial Agent', role: 'financial', c: { x: 895, y: 594 }, from: { x: 1214, y: 410 } },
 ]
 const [VAL, RFI, TECH, FIN] = agents
 const ENG = { x: 365, y: 430 }, ES = 0.6
@@ -107,7 +107,7 @@ export function S3Agents() {
         extraFirst keys={[{ tone: 'blue', label: 'Shared information', at: 2.0 }, { tone: 'violet', label: 'Specialised agents', at: 1.5 }, { tone: 'mint', label: 'Completed evaluation', at: 3.95 }, { tone: 'amber', label: 'Human approval', at: 1.7 }]}>
         <p className="m-sub"><span>Read once.</span><span>Evaluate together.</span><b>Reuse what hasn't changed.</b></p>
       </Head>
-      <Art w={W} h={H} label="Multimodal inputs are read once by a shared Superlinked extraction engine. The Supplier Validation Agent runs first, then the RFI and Compliance, Technical and Financial agents evaluate in parallel and report to a decision engine, which waits for human approval. A price-only revision re-runs only the Financial Agent and reuses the other three results."
+      <Art w={W} h={H} crop={[100, 712]} top label="Multimodal inputs are read once by a shared Superlinked extraction engine. The Supplier Validation Agent runs first, then the RFI and Compliance, Technical and Financial agents evaluate in parallel and report to a decision engine, which waits for human approval. A price-only revision re-runs only the Financial Agent and reuses the other three results."
         html={<>
           <Tag className="s3-name" x={150} y={612} tone="paper">Multimodal inputs</Tag>
           <Tag className="s3-name" x={ENG.x - 34} y={556} tone="coral" sub="Superlinked SIE">Shared extraction</Tag>
@@ -116,7 +116,7 @@ export function S3Agents() {
           {[RFI, TECH].map((a) => <Tag key={a.id} className="s3-reused" x={a.c.x + 100} y={a.c.y + 26} tone="violet" align="left">reused</Tag>)}
           <Tag className="s3-reused" x={VAL.c.x} y={VAL.c.y + 134} tone="violet">reused</Tag>
           <Tag className="s3-rerun" x={FIN.c.x + 100} y={FIN.c.y + 26} tone="coral" align="left">re-evaluated</Tag>
-          <Tag className="s3-parallel" x={895} y={96} tone="ink">parallel evaluation</Tag>
+          <Tag className="s3-parallel" x={836} y={150} tone="ink">parallel evaluation</Tag>
           <Tag className="s3-name" x={TOWER.x} y={TOWER.y + 92} tone="paper" dot>Decision engine</Tag>
           <Tag className="s3-name" x={APPR.x} y={APPR.y + 88} tone="amber" dot>Human approval</Tag>
           <Tag className="s3-revtag" x={110} y={208} tone="coral" dot>price-only revision</Tag>
@@ -133,11 +133,11 @@ export function S3Agents() {
           <Glow x={APPR.x} y={APPR.y} rx={200} color={palette.amber} opacity={0.18} />
           {/* parallel group outline */}
           <g className="s3-group" opacity={0.5}>
-            <rect x={760} y={118} width={430} height={580} rx={40} fill="none" stroke={palette.blue} strokeWidth={1.4} strokeDasharray="2 7" />
-            <path d="M760 160 V118 H802 M1190 656 V698 H1148" fill="none" stroke={palette.blue} strokeWidth={2} />
+            <rect x={760} y={166} width={430} height={510} rx={40} fill="none" stroke={palette.blue} strokeWidth={1.4} strokeDasharray="2 7" />
+            <path d="M760 208 V166 H802 M1190 634 V676 H1148" fill="none" stroke={palette.blue} strokeWidth={2} />
           </g>
-          <Mark x={40} y={60} code="INPUTS" />
-          <Mark x={1300} y={150} code="DECISION" />
+          <Mark x={40} y={150} code="INPUTS" />
+          <Mark x={1300} y={190} code="DECISION" />
           <Mark x={1560} y={300} />
         </>}>
         <Rings x={ENG.x} y={ENG.y - 6} r={92} color={palette.coral} opacity={0.4} />
